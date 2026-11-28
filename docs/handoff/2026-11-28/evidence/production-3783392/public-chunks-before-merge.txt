@@ -1,0 +1,17 @@
+/_next/static/immutable/chunks/03ap78bgpv9ju.js
+/_next/static/immutable/chunks/03rcqpopihg4l.js
+/_next/static/immutable/chunks/0ar-_iw0m8khm.js
+/_next/static/immutable/chunks/0c0hxoamwjsbw.js
+/_next/static/immutable/chunks/0tor2jv9yo2xe.js
+/_next/static/immutable/chunks/1_o-76zfr-2ib.js
+/_next/static/immutable/chunks/1i_4o16chr4jn.js
+/_next/static/immutable/chunks/21hqtrl9ncnzb.js
+/_next/static/immutable/chunks/27gknsoxp038n.js
+/_next/static/immutable/chunks/2rdga_ymjai3k.js
+/_next/static/immutable/chunks/2t-ecxykwagbf.js
+/_next/static/immutable/chunks/38tctf9tk3pfn.js
+/_next/static/immutable/chunks/3sav3yefleyvp.js
+/_next/static/immutable/chunks/3ujwqwqc0yhuu.js
+/_next/static/immutable/chunks/3vd-xe3d_pp-u.js
+/_next/static/immutable/chunks/43xee4ejy73oz.js
+/_next/static/immutable/chunks/turbopack-3xd-7z66s-4wg.js
