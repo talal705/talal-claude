@@ -4,7 +4,52 @@ Current site brand: **بيئة التدريب الافتراضية (VTE)** in Ar
 **Virtual Training Environment (VTE)** in English. Older references below use the former name.
 The repository and hosting identifiers remain `talal-claude`; saved-data keys are unchanged.
 
-## One-click installation, left sidebar, free camera — Claude and Codex, 2026-11-28 (review complete; not merged)
+## Released to production — one-click installation, 2026-11-28 (Claude, owner-authorized)
+
+The owner approved merging PR #7 and publishing it. **PR #7 was merged** with `gh pr merge --merge --match-head-commit
+13acdb7…` into **`main` = `3783392b6053fee905dd75ab1fc19292527d7335`**. Its tree is identical to the PR head `13acdb7`, which is
+the reviewed product commit **`fc9738f`** plus Codex's documentation only. The checks before merging all passed. The Netlify checks
+are a legacy second host, not required, and were not verified. `main` has no branch protection.
+
+**Production deployment.** The Vercel status on `3783392` was success, deployment `B4ZRjzURa7E5tLSyx8Ak8xQ53oWv`. GitHub's deployments
+API lists no record for it, and the Vercel dashboard was not opened in this pass, so its "Production" label and domain list were not
+seen directly. Login-free proof that the public domain switched comes from `https://talal-claude.vercel.app/pc`:
+- **Before the merge:** the page referenced 17 script chunks and contained the old hint "Tap a part, then tap its place".
+- **After the merge:** it references a new set of 17 chunks (`evidence/production-3783392/public-chunks-*.txt`) and contains the new
+  hint "Right-drag or two fingers…".
+
+**Live checks on the public production site.** These are fresh Playwright contexts with no Vercel login, real UI input and software
+GL. The scripts are the same as the local matrix, plus a new check that no `/_next` or `/assets` file fails to load:
+- `one-click.mjs`: **EN 1440 203/0, AR 1440 203/0, EN 430 200/0, AR 430 200/0**.
+- `planner-start.mjs`: **EN 1440 11/0**. This targets Start assembly, whole-action Undo after reload, and malformed stored groups.
+- **Total: 817 passed, 0 failed.**
+
+What these runs covered on production:
+- VTE branding, the 3D scene, and every site file loading.
+- Planner storage add and remove.
+- One click per part for every part, including the CPU and memory.
+- A blocked graphics card that names the board as its prerequisite and changes nothing.
+- One Undo taking back a whole installation, including after a reload and after Edit my build → Start assembly.
+- Selection after reload.
+- The desktop sidebar physically left of the view in EN and AR.
+- The phone stack with no horizontal overflow.
+- Orbit, vertical angle, pan, zoom, Focus selected part and Reset view, with no step recorded.
+- The camera unchanged by selecting, installing, choosing a place and Undo.
+- RGB, removal and a lead connected by their own controls.
+- Switching language both ways.
+- The practice build's resume line and its liquid cooler, blocked and then installed whole.
+
+Logs and screenshots are in `docs/handoff/2026-11-28/evidence/production-3783392/`. The 430 px runs use Chromium touch emulation,
+**not a physical phone**. Earlier local matrices remain local evidence, not production evidence.
+
+**Limits.**
+- No physical phone or tablet was tested.
+- The Vercel dashboard's production and domain labels were not viewed; see the deployment proof above.
+- The Netlify copy of `main` was not verified.
+
+This documentation-only update follows in its own PR.
+
+## One-click installation, left sidebar, free camera — Claude and Codex, 2026-11-28 (review complete; merged as `3783392`, see above)
 
 **Branch** `feat/one-click-install`, from production `main` at `1d744a3` (PR #6 merged by the owner). Owner decisions 23–25 in
 `docs/DECISIONS.md`; `CLAUDE.md` updated (one click supersedes "every educational step needs its own click").

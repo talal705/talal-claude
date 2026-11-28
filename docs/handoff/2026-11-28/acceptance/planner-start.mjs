@@ -22,6 +22,9 @@ const page = await context.newPage();
 page.setDefaultTimeout(25000);
 const errors = [];
 page.on("pageerror", (e) => errors.push(String(e)));
+// Essential files of the site itself (scripts, styles, models, thumbnails) must load.
+const missing = [];
+page.on("response", (r) => { const u = new URL(r.url()); if (u.origin === new URL(base).origin && /^\/(_next|assets)\//.test(u.pathname) && r.status() >= 400) missing.push(`${r.status()} ${u.pathname}`); });
 const press = async (l) => { await l.scrollIntoViewIfNeeded(); if (phone) await l.tap(); else await l.click(); await page.waitForTimeout(700); };
 const snapshot = () => page.evaluate(() => JSON.parse(localStorage.getItem("ytl_pc_plan_progress_v1") ?? "null"));
 const lab = page.locator("section[aria-labelledby='simple-pc-title']");
@@ -80,6 +83,7 @@ try {
   check("run completed without an exception", false, String(e));
 } finally {
   check("no uncaught page errors", errors.length === 0, errors.join(" | "));
+  check("no missing site files (/_next, /assets)", missing.length === 0, missing.slice(0, 5).join(" | "));
   console.log(`${passed} passed, ${failed} failed`);
   await browser.close();
 }

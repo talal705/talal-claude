@@ -28,6 +28,9 @@ const page = await context.newPage();
 page.setDefaultTimeout(25000);
 const errors = [];
 page.on("pageerror", (e) => errors.push(String(e)));
+// Essential files of the site itself (scripts, styles, models, thumbnails) must load.
+const missing = [];
+page.on("response", (r) => { const u = new URL(r.url()); if (u.origin === new URL(base).origin && /^\/(_next|assets)\//.test(u.pathname) && r.status() >= 400) missing.push(`${r.status()} ${u.pathname}`); });
 const settle = (ms = 700) => page.waitForTimeout(ms);
 const press = async (locator) => { await locator.scrollIntoViewIfNeeded(); if (phone) await locator.tap(); else await locator.click(); await settle(); };
 const plan = () => page.evaluate(() => JSON.parse(localStorage.getItem("ytl_pc_plan_v1") ?? "null")?.build);
@@ -418,6 +421,7 @@ try {
   await shot("stopped");
 } finally {
   check("no uncaught page errors", errors.length === 0, errors.join(" | "));
+  check("no missing site files (/_next, /assets)", missing.length === 0, missing.slice(0, 5).join(" | "));
   console.log(`${passed} passed, ${failed} failed`);
   await browser.close();
 }
