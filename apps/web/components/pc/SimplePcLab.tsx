@@ -13,7 +13,7 @@ import { askCompanionAi, companionAskRequest, fetchTutorStatus, type AiStatus } 
 import { blockLine, buildContext, companionSay, partName, coolerDoneLine, coolerRemovalLine, coolerStepLine, heldLines, intentOf, m2StepLine, mountingRemovalLine, nextLine, topicOf, type CompanionEvent, type CompanionLine, type CompanionSay, type Selection } from "./companion";
 import { aimClick, aimTargets, createStepGate, m2LiftPose, nextHandStep, type HandStep } from "./click-assembly";
 import { focusOn, moveCamera, selectPart } from "./scene/scene-store";
-import { autoPlace, installPlaces, installPose, planInstall, type InstallPlan } from "./one-click";
+import { autoPlace, installPlaces, installPose, planConnect, planInstall, type InstallPlan } from "./one-click";
 import { applyCoolerStep, applyMountingStep, boardFrameScrews, coolerStepHistory, mountingDismantling, mountingStepHistory, nextCoolerRemoval, nextCoolerStep, nextMountingRemoval, type CoolerStep, type MountingStep } from "./cooler-assembly";
 import {
   ALL_SIMPLE_CABLES, ALL_SIMPLE_PARTS, cableSpec, firstAttachment, partSpec, createSimpleBuild, emptySimpleSnapshot, isM2Key, isRamKey, lastSimpleAction, M2_WHOLE_TILT_DEG, withSimpleSteps, simpleM2Heatsink, simpleM2Slots,
@@ -783,6 +783,27 @@ export function SimplePcLab({ embedded = false, aiConfigured = false, onEditBuil
     if (!(selection?.kind === "cable" && selection.key === key)) chooseCable(key);
   }
 
+  /**
+   * "Connect selected cable": every end of the lead not in yet goes into the socket chosen for it, else the one its
+   * controls offer, in one saved action (see planConnect); one Undo takes back only those ends. Refused, nothing changes
+   * and the robot says why with its usual lines. The lead stays selected.
+   */
+  function connectWhole(key: SimpleCableKey) {
+    if (handsOff()) { if (lockedOn) speak({ lines: [{ key: "blocked.turnOff" }], mood: "concerned", point: "power" }); return; }
+    if (!takeStep()) return;
+    // A socket the learner already picked for the end being plugged is honoured.
+    const picked = plugHold?.key === key && plugHold.portId ? { [simpleActiveEnd(state, key, plugHold.end)]: plugHold.portId } : {};
+    const plan = planConnect(state, key, picked);
+    if (!plan.ok) {
+      if (plan.reason === "refused") sayEngine(plan.message, "wrongPort");
+      else react({ type: "select", selection: { kind: "cable", key } });
+      return;
+    }
+    if (!commit(plan.state, (sn) => withSimpleSteps(sn, plan.steps))) return;
+    setVerdict(null);
+    setPlugHold({ key, portId: null, reversed: true, end: null });
+    react({ type: "connected", key }, plan.state, false, { kind: "cable", key });
+  }
   /** Takes one end of a lead out. Every other end stays where it is, and one Undo puts this one back. */
   function unplugEnd(key: SimpleCableKey, endIndex: number) {
     if (handsOff()) { if (lockedOn) speak({ lines: [{ key: "blocked.turnOff" }], mood: "concerned", point: "power" }); return; }
@@ -1673,6 +1694,7 @@ export function SimplePcLab({ embedded = false, aiConfigured = false, onEditBuil
             </div>}
             {cardStatus === "blocked" && selectedPlan && !selectedPlan.ok && <p className={styles.actionWhy} id="install-why"><strong>{t(selectedPlan.reason === "required" || selectedPlan.reason === "fanInTheWay" ? "action.requiredFirst" : "action.notNow")}</strong> {lineWords(installBlockLine(selectedPart!, selectedPlan))}</p>}
             {cardStatus === "ready" && otherRecommended.length > 0 && <p className={styles.actionTip}><strong>{t("action.tip")}</strong> {t("companion.install.tipNotRecommended", { rec: otherRecommended.join(locale === "ar" ? " أو " : " or ") })}</p>}
+            {selectedCable && <button className={styles.installButton} type="button" onClick={() => connectWhole(selectedCable)} disabled={!ready || cableDone}>{t("action.connect")}</button>}
             {selectedCable
               ? <button className={styles.installButton} type="button" onClick={openPartOptions} disabled={!ready}>{t("toolbar.moreCable")}</button>
               : <button className={styles.installButton} type="button" onClick={() => selectedPart && installWhole(selectedPart)} disabled={cardStatus !== "ready"} aria-describedby={cardStatus === "blocked" ? "install-why" : undefined}>{cardStatus === "installing" ? t("action.installing") : cardStatus === "installed" ? t("installed") : t("action.install")}</button>}

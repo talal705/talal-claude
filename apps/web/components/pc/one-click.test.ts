@@ -3,12 +3,12 @@
 import { afterEach, describe, expect, it } from "vitest";
 import type { PCBuildState } from "@ytl/contracts";
 import { applyCoolerStep, coolerStepHistory, nextCoolerStep } from "./cooler-assembly";
-import { autoPlace, installPlaces, planInstall, type InstallPlan } from "./one-click";
+import { autoPlace, installPlaces, planConnect, planInstall, type InstallPlan } from "./one-click";
 import { planModel, rebaseProgress, snapshotFromHistory, type PlannedBuild } from "./plan-model";
 import {
   activateSimpleModel, createSimpleBuild, emptySimpleSnapshot, roleOf, firstAttachment, installSimplePart, lastSimpleAction, LEGACY_MODEL, liftSimplePart, parseSimpleSnapshot, setSimpleMechanism,
   simpleAllPartsIn, simpleBuildFromSnapshot, simplePartInstalled, simplePartOrder, SIMPLE_PARTS, simpleRetention, simpleSlotFilled, slotOf, startSimplePC, undoSimpleStep, unscrewSimplePart, withoutPart, withPart,
-  withSimpleStep, withSimpleSteps, type SimpleSnapshot, type SimpleStep,
+  withSimpleStep, withSimpleSteps, endStep, simpleCableConnected, simpleCableEnds, simpleCablesFor, simpleEndPlugged, simplePortChoices, type SimpleSnapshot, type SimpleStep,
 } from "./simple-model";
 
 afterEach(() => activateSimpleModel(LEGACY_MODEL));
@@ -356,4 +356,119 @@ describe("every installable part of each valid offered build goes in with one cl
       expect(built.cables.every((c) => Object.values(c.ends).every((end) => end?.kind !== "part"))).toBe(true);
     });
   }
+});
+
+describe("Connect selected cable: every missing end of one lead in one action", () => {
+  // Two SATA drives: their power leads share one modular PSU cable (one physical end at the power supply).
+  const twoSata = () => gaming({ storage: ["samsung-990-pro-1tb", "seagate-barracuda-2tb-st2000dm008", "samsung-870-evo-1tb"] });
+  /** Every part in by one click each, as the page does; no lead connected. */
+  function allParts(): SimpleSnapshot {
+    let saved = emptySimpleSnapshot();
+    for (let i = 0; i < 30; i += 1) {
+      const state = simpleBuildFromSnapshot(saved);
+      const key = simplePartOrder(state).find((k) => !simpleSlotFilled(state, slotOf(k)));
+      if (!key) break;
+      saved = click(saved, key);
+    }
+    return saved;
+  }
+  const connect = (saved: SimpleSnapshot, key: string, chosen: Record<number, string> = {}) => {
+    const plan = planConnect(simpleBuildFromSnapshot(saved), key, chosen);
+    if (!plan.ok) throw new Error(JSON.stringify(plan));
+    return { plan, saved: withSimpleSteps(saved, plan.steps) };
+  };
+  const otherLeads = (s: PCBuildState, key: string) => {
+    const own = new Set(simpleCableEnds(key).map((e) => e.cableId));
+    return JSON.stringify([s.parts, s.cables.filter((c) => !own.has(c.id))]);
+  };
+
+  it("a fully loose lead: both ends in their sockets, the right way round, one action; one Undo takes back exactly that", () => {
+    activateSimpleModel(planModel(twoSata()));
+    const base = allParts();
+    const before = simpleBuildFromSnapshot(base);
+    const { plan, saved } = connect(base, "atx");
+    expect(plan.steps).toEqual(simpleCableEnds("atx").map((e, i) => endStep("plug", "atx", i, e.portId)));
+    expect(simpleCableConnected(plan.state, "atx")).toBe(true);
+    expect(otherLeads(plan.state, "atx")).toBe(otherLeads(before, "atx"));
+    expect(json(simpleBuildFromSnapshot(saved))).toBe(json(plan.state));
+    expect(saved.groups?.at(-1)).toEqual([base.history.length, base.history.length + 2]);
+    const undone = undoSimpleStep(saved)!;
+    expect(undone.history).toEqual(base.history);
+    expect(json(simpleBuildFromSnapshot(undone))).toBe(json(before));
+    expect(parseSimpleSnapshot(JSON.parse(JSON.stringify(saved)))?.groups).toEqual(saved.groups);
+  });
+
+  it("one end already in stays; only the missing end is plugged (a single step, undone alone)", () => {
+    activateSimpleModel(planModel(twoSata()));
+    const end0 = simpleCableEnds("cpuPower")[0]!;
+    const base = withSimpleStep(allParts(), endStep("plug", "cpuPower", 0, end0.portId));
+    const { plan, saved } = connect(base, "cpuPower");
+    expect(plan.steps).toEqual([endStep("plug", "cpuPower", 1, simpleCableEnds("cpuPower")[1]!.portId)]);
+    expect(undoSimpleStep(saved)!.history).toEqual(base.history);
+    expect(simpleEndPlugged(simpleBuildFromSnapshot(undoSimpleStep(saved)!), end0)).toBe(true);
+  });
+
+  it("a shared physical end another lead put in is kept, never doubled; Undo leaves it in and the other lead connected", () => {
+    activateSimpleModel(planModel(twoSata()));
+    const first = connect(allParts(), "sataPower1").saved;
+    const shared = simpleCableEnds("sataPower2")[0]!;
+    expect(simpleEndPlugged(simpleBuildFromSnapshot(first), shared)).toBe(true);
+    const { plan, saved } = connect(first, "sataPower2");
+    expect(plan.steps).toEqual([endStep("plug", "sataPower2", 1, simpleCableEnds("sataPower2")[1]!.portId)]);
+    expect(simpleCableConnected(plan.state, "sataPower1") && simpleCableConnected(plan.state, "sataPower2")).toBe(true);
+    const undone = simpleBuildFromSnapshot(undoSimpleStep(saved)!);
+    expect(simpleCableConnected(undone, "sataPower1")).toBe(true);
+    expect(simpleEndPlugged(undone, shared)).toBe(true);
+    expect(simpleCableConnected(undone, "sataPower2")).toBe(false);
+  });
+
+  it("refusals change nothing: already connected, parts missing, PC on, and a socket that does not take the plug", () => {
+    activateSimpleModel(planModel(twoSata()));
+    const base = allParts();
+    const connected = connect(base, "atx").saved;
+    expect(planConnect(simpleBuildFromSnapshot(connected), "atx")).toEqual({ ok: false, reason: "alreadyIn" });
+    expect(planConnect(createSimpleBuild(), "atx")).toEqual({ ok: false, reason: "fitCableParts" });
+    const state = simpleBuildFromSnapshot(base);
+    expect(planConnect({ ...state, power: { ...state.power, pressed: true } }, "atx")).toEqual({ ok: false, reason: "turnOff" });
+    const end = simpleCableEnds("cpuPower")[1]!;
+    const lookAlike = simplePortChoices(state, end).find((c) => !c.fits)!;
+    const before = json(state);
+    const wrong = planConnect(state, "cpuPower", { 1: lookAlike.portId });
+    expect(wrong).toMatchObject({ ok: false, reason: "refused" });
+    expect(wrong.ok === false && wrong.reason === "refused" && wrong.message?.en).toBeTruthy();
+    expect(json(state)).toBe(before);
+  });
+
+  it("an occupied socket is refused in the engine's words, nothing is unplugged; with none chosen the controls' free socket is used", () => {
+    activateSimpleModel(planModel(twoSata()));
+    const fans = simpleCablesFor(simpleBuildFromSnapshot(allParts())).filter((c) => c.key.startsWith("caseFan")).map((c) => c.key);
+    expect(fans.length).toBeGreaterThan(1);
+    const [a, b] = fans as [string, string];
+    // Lead a goes into lead b's planned header.
+    const bPort = simpleCableEnds(b)[0]!.portId;
+    const base = connect(allParts(), a, { 0: bPort }).saved;
+    const state = simpleBuildFromSnapshot(base);
+    const before = json(state);
+    const taken = planConnect(state, b, { 0: bPort });
+    expect(taken).toMatchObject({ ok: false, reason: "refused" });
+    expect(json(state)).toBe(before);
+    // Nothing chosen: the default (a free equivalent header) is taken, and lead a stays where it is.
+    const { plan } = connect(base, b);
+    expect(plan.steps[0]).not.toContain(`@${bPort}`);
+    expect(simpleCableConnected(plan.state, a) && simpleCableConnected(plan.state, b)).toBe(true);
+  });
+
+  it("every lead of the build connects with one press each; parts stay as they were", () => {
+    activateSimpleModel(planModel(twoSata()));
+    let saved = allParts();
+    const parts = JSON.stringify(simpleBuildFromSnapshot(saved).parts);
+    for (const { key } of simpleCablesFor(simpleBuildFromSnapshot(saved))) {
+      const plan = planConnect(simpleBuildFromSnapshot(saved), key);
+      if (plan.ok) saved = withSimpleSteps(saved, plan.steps);
+      else expect(plan.reason, key).toBe("alreadyIn");
+    }
+    const built = simpleBuildFromSnapshot(saved);
+    expect(simpleCablesFor(built).every((c) => simpleCableConnected(built, c.key))).toBe(true);
+    expect(JSON.stringify(built.parts)).toBe(parts);
+  });
 });
