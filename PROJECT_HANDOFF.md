@@ -4,7 +4,34 @@ Current site brand: **بيئة التدريب الافتراضية (VTE)** in Ar
 **Virtual Training Environment (VTE)** in English. Older references below use the former name.
 The repository and hosting identifiers remain `talal-claude`; saved-data keys are unchanged.
 
-## "Connect selected cable" button — Claude, 2026-11-28 (PR #9, branch `feat/connect-cable-button`; awaiting owner approval, not merged)
+## Released to production — "Connect selected cable", 2026-11-28 (Claude, owner-approved)
+
+The owner approved merging PR #9 and publishing it. **PR #9 was merged** with `--merge --match-head-commit cd8fab2…` into **`main` =
+`af86403a9027c0104cd8d254b9c9e2f9477e454d`**. Its tree is identical to the reviewed head `cd8fab2`. All PR checks passed. The Netlify
+checks belong to the legacy second host and are not required; that host was not verified.
+
+**Production deployment.** The Vercel status on `af86403` was success, deployment `GMkxfm3mA49KvhmDAukVW3msKETm`. The Vercel dashboard was
+not opened. Login-free proof that `https://talal-claude.vercel.app/pc` switched:
+- **Before the merge:** no "Connect selected cable" text; chunk list hash `a9d08d16…`.
+- **After the merge:** the text is present; chunk list hash `30dbe9d0…` (`evidence/production-af86403/public-chunks-*.txt`).
+
+**Live checks on the public site.** Fresh Playwright contexts, no Vercel login, real UI input, software GL, desktop 1440:
+- `connect-cable.mjs`: **EN 16/0, AR 16/0**. It covers:
+  - the refusal before the parts are in;
+  - the closed side panel refused with nothing saved;
+  - one press per lead as one action, with the lead kept selected and the camera still;
+  - a double press done once;
+  - one Undo taking back only that lead, with the robot's whole-lead line;
+  - the existing step-by-step plugging, then the button completing the remaining end;
+  - one-click installation of every part;
+  - reload, no page errors and no missing site files.
+- `planner-start.mjs`: **EN 11/0** (Start assembly with saved groups, whole-action Undo after reload, malformed stored groups).
+- Logs and screenshots: `evidence/production-af86403/`.
+
+**Limits.** No phone-width or physical-device check of the new button; its PC-on and occupied-socket refusals are covered by unit tests
+only. This documentation update follows in its own PR.
+
+## "Connect selected cable" button — Claude, 2026-11-28 (PR #9, merged as `af86403`, see above)
 
 One optional button, from `main` `6cf1fdd`. Nothing else changed: layout, camera, models, part installation and the existing cable
 controls are as they were.
