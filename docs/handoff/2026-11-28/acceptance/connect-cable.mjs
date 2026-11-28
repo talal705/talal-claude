@@ -66,6 +66,14 @@ try {
   }
   check("one-click part installation still installs every part", (await state()).placed.length >= 9, JSON.stringify((await state()).placed));
 
+  // The closed side panel guard: refused with its usual line, nothing saved; then the panel is opened again.
+  await press(lab.getByRole("button", { name: T.ready.do.panel.closed, exact: true }));
+  await selectLead(0);
+  const shut = JSON.stringify((await snapshot()).history);
+  await press(connectButton);
+  check("side panel closed: refused (the usual 'open it first' line), nothing saved", JSON.stringify((await snapshot()).history) === shut && (await state()).lines.includes("hands.caseShut"), JSON.stringify((await state()).lines));
+  await press(lab.getByRole("button", { name: T.ready.do.panel.open, exact: true }));
+
   // One press connects the lead completely: one group, still selected, camera still.
   const key0 = await selectLead(0);
   const [before, cam] = [await snapshot(), await camera()];
@@ -89,6 +97,7 @@ try {
   await press(card.getByRole("button", { name: T.undo, exact: true }));
   const undone = await snapshot();
   check(`one Undo takes back only ${key1}`, JSON.stringify(undone.history) === JSON.stringify(beforeDouble.history) && !(await state()).connected.includes(key1) && (await state()).connected.includes(key0));
+  check(`after that Undo the robot says the whole lead came out, and ${key1} stays selected`, (await state()).lines.includes("undo.cable") && (await state()).selection?.key === key1, JSON.stringify([(await state()).lines, (await state()).selection]));
 
   // The existing step-by-step plugging still works, and the button completes an end plugged by hand.
   await selectLead(1);

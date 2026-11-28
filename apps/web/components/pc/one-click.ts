@@ -276,7 +276,8 @@ export type ConnectPlan =
 
 /**
  * "Connect selected cable": every end of the lead that is not in yet goes into the socket chosen for it (`chosen`, by
- * end index), else the one the step-by-step controls would offer (`simpleEndSocket`), the right way round, through the
+ * end index), else the one the robot guide points at (`simpleEndSocket`: the planned socket, else the first free
+ * equivalent one), the right way round, through the
  * same `plugSimpleEnd` and saved `plug:` steps. An end already in, also a shared physical end that another lead put in,
  * stays as it is. Checked whole like `planInstall`: the lead fully connected, no other lead or part changed, the steps
  * replay. Nothing is unplugged elsewhere and no part, power or other lead is touched.

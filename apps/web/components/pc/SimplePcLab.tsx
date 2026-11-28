@@ -20,7 +20,7 @@ import {
   parseSimpleSnapshot, SIMPLE_PART_LIST, SIMPLE_PARTS, SIMPLE_SAVE_KEY, simpleAllPartsIn, simpleBootPartsIn, simpleAssemblyComplete, simpleBlock, simpleBuildFromSnapshot,
   simpleCableBlock, simpleCableConnected, simpleCableMissingParts, simpleCablesFor, simplePartInstalled, simplePartsProgress, REMOVABLE, simpleRemoveBlock, simpleRuleBlock,
   simpleSlotPart, simpleSwapBlock, simpleTarget, slotOf, startSimplePC, SWAPPABLE, undoSimpleStep, unplugSimpleEnd, withUnplug, simpleActiveEnd, nextReadiness, pressSimplePower, setSimpleSystem, simpleChangesBehindPanel, simpleCpuSourceKey, simpleGpuSourceKey, simpleM2OpenFirstKey, simpleM2SourceNote, simpleSystemValue, type SystemControl, actualEndPort, simpleSocketName, withoutPart, withSwap,
-  hasModelledMounting, withSimpleStep, activateSimpleModel, activeSimpleModel, LEGACY_MODEL, roleOf, simpleRetention, setSimpleMechanism, lowerSimplePart, reseatSimplePart, liftSimplePart,
+  hasModelledMounting, parseEndStep, withSimpleStep, activateSimpleModel, activeSimpleModel, LEGACY_MODEL, roleOf, simpleRetention, setSimpleMechanism, lowerSimplePart, reseatSimplePart, liftSimplePart,
   withMechanism, withLower, withSeat, withLift, withPrep, withPlace, withScrew, prepSimplePart, placeSimplePart, screwSimplePart, unscrewSimplePart, withUnscrew, isPositionKey, simplePositions, simpleLiftBlock, simpleOrientationAdvice, simpleRequiredScrews, simpleUsesScrews, simpleScrewOrder, simpleIsLiquid, simpleCableEnds, simpleEndPlugged, simplePortChoices, simplePlugKeying, plugSimpleEnd, withPlug, loweredPose, lowerSimpleRam, simpleRamSlots, simpleRamRecommended, simpleRamReference, simpleRamSlotOffsets, simpleRamTargetFor, HELD_REACH_MM, type SimpleHeld, caseCoversClosed, slotCovers, type SimpleAlignment, type SimpleCableKey, type SimpleModel, type SimplePartKey, type SimpleRule, type SimpleSnapshot, type SimpleStep,
 } from "./simple-model";
 import { cableOfPort, simpleBenchLayout, simpleSceneTargets } from "./simple-scene";
@@ -784,8 +784,8 @@ export function SimplePcLab({ embedded = false, aiConfigured = false, onEditBuil
   }
 
   /**
-   * "Connect selected cable": every end of the lead not in yet goes into the socket chosen for it, else the one its
-   * controls offer, in one saved action (see planConnect); one Undo takes back only those ends. Refused, nothing changes
+   * "Connect selected cable": every end of the lead not in yet goes into the socket chosen for it, else the one the
+   * guide points at, in one saved action (see planConnect); one Undo takes back only those ends. Refused, nothing changes
    * and the robot says why with its usual lines. The lead stays selected.
    */
   function connectWhole(key: SimpleCableKey) {
@@ -922,6 +922,15 @@ export function SimplePcLab({ embedded = false, aiConfigured = false, onEditBuil
       // A one-click installation taken back whole: that part is where it was before, selected again; nothing else changed.
       const key = ALL_SIMPLE_PARTS.find((p) => JSON.stringify(after.parts.find((x) => x.instanceId === p.id)?.attachments) !== JSON.stringify(state.parts.find((x) => x.instanceId === p.id)?.attachments))?.key;
       setTab("parts");
+      // A lead connected by one press: taken back whole (the robot says so, not "one end"), and still selected.
+      const lead = parseEndStep(action[0]!.slice(action[0]!.indexOf(":") + 1))?.key;
+      if (!key && lead && action.every((st) => st.startsWith(`plug:${lead}:`))) {
+        setSelection({ kind: "cable", key: lead });
+        setPlugHold({ key: lead, portId: null, reversed: true, end: null });
+        setTab("cables");
+        react({ type: "undo", step: `cable:${lead}` }, after, next.powered, { kind: "cable", key: lead });
+        return;
+      }
       if (!key) { setSelection(null); setHold(null); react({ type: "undo", step: action.at(-1)! }, after, next.powered, null); return; }
       const place = autoPlace(after, key);
       setSelection({ kind: "part", key });

@@ -8,7 +8,7 @@ import { planModel, rebaseProgress, snapshotFromHistory, type PlannedBuild } fro
 import {
   activateSimpleModel, createSimpleBuild, emptySimpleSnapshot, roleOf, firstAttachment, installSimplePart, lastSimpleAction, LEGACY_MODEL, liftSimplePart, parseSimpleSnapshot, setSimpleMechanism,
   simpleAllPartsIn, simpleBuildFromSnapshot, simplePartInstalled, simplePartOrder, SIMPLE_PARTS, simpleRetention, simpleSlotFilled, slotOf, startSimplePC, undoSimpleStep, unscrewSimplePart, withoutPart, withPart,
-  withSimpleStep, withSimpleSteps, endStep, simpleCableConnected, simpleCableEnds, simpleCablesFor, simpleEndPlugged, simplePortChoices, type SimpleSnapshot, type SimpleStep,
+  withSimpleStep, withSimpleSteps, endStep, simpleCableConnected, simpleCableMissingParts, simpleCableEnds, simpleCablesFor, simpleEndPlugged, simplePortChoices, type SimpleSnapshot, type SimpleStep,
 } from "./simple-model";
 
 afterEach(() => activateSimpleModel(LEGACY_MODEL));
@@ -457,6 +457,44 @@ describe("Connect selected cable: every missing end of one lead in one action", 
     expect(plan.steps[0]).not.toContain(`@${bPort}`);
     expect(simpleCableConnected(plan.state, a) && simpleCableConnected(plan.state, b)).toBe(true);
   });
+
+  // Every valid offered build: pump, liquid-cooler and older-board headers, modular and fixed leads.
+  const connectBuilds: [string, () => void, string[]][] = [
+    ["practice build (air cooler)", () => activateSimpleModel(LEGACY_MODEL), []],
+    ["practice build with the Core i9 and liquid cooler", () => activateSimpleModel(LEGACY_MODEL), ["cpu2"]],
+    ["gaming Z790", () => activateSimpleModel(planModel(gaming())), []],
+    ["gaming Z790 with the 280 mm liquid cooler", () => activateSimpleModel(planModel(gaming({ cooler: "arctic-liquid-freezer-iii-280" }))), []],
+    ["study H81", () => activateSimpleModel(planModel(study)), []],
+  ];
+  for (const [name, activate, first] of connectBuilds) {
+    it(`${name}: every lead connects with one press each; parts stay as they were`, () => {
+      activate();
+      let saved = emptySimpleSnapshot();
+      for (const key of first) saved = click(saved, key);
+      for (let i = 0; i < 30; i += 1) {
+        const state = simpleBuildFromSnapshot(saved);
+        const key = simplePartOrder(state).find((k) => !simpleSlotFilled(state, slotOf(k)));
+        if (!key) break;
+        // The case's own front fan comes out (by its own steps) where a liquid cooler's radiator goes.
+        if (key === "aio" && simplePartInstalled(state, "sfan1")) saved = fanOut(saved, "sfan1");
+        saved = click(saved, key);
+      }
+      const parts = JSON.stringify(simpleBuildFromSnapshot(saved).parts);
+      const leads = simpleCablesFor(simpleBuildFromSnapshot(saved));
+      expect(leads.length).toBeGreaterThan(3);
+      // The lead of the case fan taken out for the radiator has no fan to go to: refused, nothing changed.
+      const fanless = (key: string) => simpleCableMissingParts(simpleBuildFromSnapshot(saved), key).join() === "sfan1";
+      for (const { key } of leads) {
+        const plan = planConnect(simpleBuildFromSnapshot(saved), key);
+        if (plan.ok) saved = withSimpleSteps(saved, plan.steps);
+        else expect(plan.reason, key).toBe(fanless(key) ? "fitCableParts" : "alreadyIn");
+      }
+      const built = simpleBuildFromSnapshot(saved);
+      expect(leads.every((c) => simpleCableConnected(built, c.key) || fanless(c.key))).toBe(true);
+      expect(JSON.stringify(built.parts)).toBe(parts);
+      expect(parseSimpleSnapshot(JSON.parse(JSON.stringify(saved)))?.history).toEqual(saved.history);
+    });
+  }
 
   it("every lead of the build connects with one press each; parts stay as they were", () => {
     activateSimpleModel(planModel(twoSata()));
