@@ -1048,6 +1048,7 @@
         "blocked": "Not yet"
       },
       "install": "Install selected part",
+      "connect": "Connect selected cable",
       "installing": "Installing…",
       "goesIn": "Goes in: {place}",
       "isIn": "In: {place}",

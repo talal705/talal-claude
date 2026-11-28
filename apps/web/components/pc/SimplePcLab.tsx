@@ -13,14 +13,14 @@ import { askCompanionAi, companionAskRequest, fetchTutorStatus, type AiStatus } 
 import { blockLine, buildContext, companionSay, partName, coolerDoneLine, coolerRemovalLine, coolerStepLine, heldLines, intentOf, m2StepLine, mountingRemovalLine, nextLine, topicOf, type CompanionEvent, type CompanionLine, type CompanionSay, type Selection } from "./companion";
 import { aimClick, aimTargets, createStepGate, m2LiftPose, nextHandStep, type HandStep } from "./click-assembly";
 import { focusOn, moveCamera, selectPart } from "./scene/scene-store";
-import { autoPlace, installPlaces, installPose, planInstall, type InstallPlan } from "./one-click";
+import { autoPlace, installPlaces, installPose, planConnect, planInstall, type InstallPlan } from "./one-click";
 import { applyCoolerStep, applyMountingStep, boardFrameScrews, coolerStepHistory, mountingDismantling, mountingStepHistory, nextCoolerRemoval, nextCoolerStep, nextMountingRemoval, type CoolerStep, type MountingStep } from "./cooler-assembly";
 import {
   ALL_SIMPLE_CABLES, ALL_SIMPLE_PARTS, cableSpec, firstAttachment, partSpec, createSimpleBuild, emptySimpleSnapshot, isM2Key, isRamKey, lastSimpleAction, M2_WHOLE_TILT_DEG, withSimpleSteps, simpleM2Heatsink, simpleM2Slots,
   parseSimpleSnapshot, SIMPLE_PART_LIST, SIMPLE_PARTS, SIMPLE_SAVE_KEY, simpleAllPartsIn, simpleBootPartsIn, simpleAssemblyComplete, simpleBlock, simpleBuildFromSnapshot,
   simpleCableBlock, simpleCableConnected, simpleCableMissingParts, simpleCablesFor, simplePartInstalled, simplePartsProgress, REMOVABLE, simpleRemoveBlock, simpleRuleBlock,
   simpleSlotPart, simpleSwapBlock, simpleTarget, slotOf, startSimplePC, SWAPPABLE, undoSimpleStep, unplugSimpleEnd, withUnplug, simpleActiveEnd, nextReadiness, pressSimplePower, setSimpleSystem, simpleChangesBehindPanel, simpleCpuSourceKey, simpleGpuSourceKey, simpleM2OpenFirstKey, simpleM2SourceNote, simpleSystemValue, type SystemControl, actualEndPort, simpleSocketName, withoutPart, withSwap,
-  hasModelledMounting, withSimpleStep, activateSimpleModel, activeSimpleModel, LEGACY_MODEL, roleOf, simpleRetention, setSimpleMechanism, lowerSimplePart, reseatSimplePart, liftSimplePart,
+  hasModelledMounting, parseEndStep, withSimpleStep, activateSimpleModel, activeSimpleModel, LEGACY_MODEL, roleOf, simpleRetention, setSimpleMechanism, lowerSimplePart, reseatSimplePart, liftSimplePart,
   withMechanism, withLower, withSeat, withLift, withPrep, withPlace, withScrew, prepSimplePart, placeSimplePart, screwSimplePart, unscrewSimplePart, withUnscrew, isPositionKey, simplePositions, simpleLiftBlock, simpleOrientationAdvice, simpleRequiredScrews, simpleUsesScrews, simpleScrewOrder, simpleIsLiquid, simpleCableEnds, simpleEndPlugged, simplePortChoices, simplePlugKeying, plugSimpleEnd, withPlug, loweredPose, lowerSimpleRam, simpleRamSlots, simpleRamRecommended, simpleRamReference, simpleRamSlotOffsets, simpleRamTargetFor, HELD_REACH_MM, type SimpleHeld, caseCoversClosed, slotCovers, type SimpleAlignment, type SimpleCableKey, type SimpleModel, type SimplePartKey, type SimpleRule, type SimpleSnapshot, type SimpleStep,
 } from "./simple-model";
 import { cableOfPort, simpleBenchLayout, simpleSceneTargets } from "./simple-scene";
@@ -783,6 +783,27 @@ export function SimplePcLab({ embedded = false, aiConfigured = false, onEditBuil
     if (!(selection?.kind === "cable" && selection.key === key)) chooseCable(key);
   }
 
+  /**
+   * "Connect selected cable": every end of the lead not in yet goes into the socket chosen for it, else the one the
+   * guide points at, in one saved action (see planConnect); one Undo takes back only those ends. Refused, nothing changes
+   * and the robot says why with its usual lines. The lead stays selected.
+   */
+  function connectWhole(key: SimpleCableKey) {
+    if (handsOff()) { if (lockedOn) speak({ lines: [{ key: "blocked.turnOff" }], mood: "concerned", point: "power" }); return; }
+    if (!takeStep()) return;
+    // A socket the learner already picked for the end being plugged is honoured.
+    const picked = plugHold?.key === key && plugHold.portId ? { [simpleActiveEnd(state, key, plugHold.end)]: plugHold.portId } : {};
+    const plan = planConnect(state, key, picked);
+    if (!plan.ok) {
+      if (plan.reason === "refused") sayEngine(plan.message, "wrongPort");
+      else react({ type: "select", selection: { kind: "cable", key } });
+      return;
+    }
+    if (!commit(plan.state, (sn) => withSimpleSteps(sn, plan.steps))) return;
+    setVerdict(null);
+    setPlugHold({ key, portId: null, reversed: true, end: null });
+    react({ type: "connected", key }, plan.state, false, { kind: "cable", key });
+  }
   /** Takes one end of a lead out. Every other end stays where it is, and one Undo puts this one back. */
   function unplugEnd(key: SimpleCableKey, endIndex: number) {
     if (handsOff()) { if (lockedOn) speak({ lines: [{ key: "blocked.turnOff" }], mood: "concerned", point: "power" }); return; }
@@ -901,6 +922,15 @@ export function SimplePcLab({ embedded = false, aiConfigured = false, onEditBuil
       // A one-click installation taken back whole: that part is where it was before, selected again; nothing else changed.
       const key = ALL_SIMPLE_PARTS.find((p) => JSON.stringify(after.parts.find((x) => x.instanceId === p.id)?.attachments) !== JSON.stringify(state.parts.find((x) => x.instanceId === p.id)?.attachments))?.key;
       setTab("parts");
+      // A lead connected by one press: taken back whole (the robot says so, not "one end"), and still selected.
+      const lead = parseEndStep(action[0]!.slice(action[0]!.indexOf(":") + 1))?.key;
+      if (!key && lead && action.every((st) => st.startsWith(`plug:${lead}:`))) {
+        setSelection({ kind: "cable", key: lead });
+        setPlugHold({ key: lead, portId: null, reversed: true, end: null });
+        setTab("cables");
+        react({ type: "undo", step: `cable:${lead}` }, after, next.powered, { kind: "cable", key: lead });
+        return;
+      }
       if (!key) { setSelection(null); setHold(null); react({ type: "undo", step: action.at(-1)! }, after, next.powered, null); return; }
       const place = autoPlace(after, key);
       setSelection({ kind: "part", key });
@@ -1673,6 +1703,7 @@ export function SimplePcLab({ embedded = false, aiConfigured = false, onEditBuil
             </div>}
             {cardStatus === "blocked" && selectedPlan && !selectedPlan.ok && <p className={styles.actionWhy} id="install-why"><strong>{t(selectedPlan.reason === "required" || selectedPlan.reason === "fanInTheWay" ? "action.requiredFirst" : "action.notNow")}</strong> {lineWords(installBlockLine(selectedPart!, selectedPlan))}</p>}
             {cardStatus === "ready" && otherRecommended.length > 0 && <p className={styles.actionTip}><strong>{t("action.tip")}</strong> {t("companion.install.tipNotRecommended", { rec: otherRecommended.join(locale === "ar" ? " أو " : " or ") })}</p>}
+            {selectedCable && <button className={styles.installButton} type="button" onClick={() => connectWhole(selectedCable)} disabled={!ready || cableDone}>{t("action.connect")}</button>}
             {selectedCable
               ? <button className={styles.installButton} type="button" onClick={openPartOptions} disabled={!ready}>{t("toolbar.moreCable")}</button>
               : <button className={styles.installButton} type="button" onClick={() => selectedPart && installWhole(selectedPart)} disabled={cardStatus !== "ready"} aria-describedby={cardStatus === "blocked" ? "install-why" : undefined}>{cardStatus === "installing" ? t("action.installing") : cardStatus === "installed" ? t("installed") : t("action.install")}</button>}

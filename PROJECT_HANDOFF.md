@@ -4,6 +4,63 @@ Current site brand: **بيئة التدريب الافتراضية (VTE)** in Ar
 **Virtual Training Environment (VTE)** in English. Older references below use the former name.
 The repository and hosting identifiers remain `talal-claude`; saved-data keys are unchanged.
 
+## "Connect selected cable" button — Claude, 2026-11-28 (PR #9, branch `feat/connect-cable-button`; awaiting owner approval, not merged)
+
+One optional button, from `main` `6cf1fdd`. Nothing else changed: layout, camera, models, part installation and the existing cable
+controls are as they were.
+
+**Where it is.** On the selected-part card, shown only when a lead is selected: "Connect selected cable" / "وصّل السلك المختار",
+directly above the existing "Cable controls" button, which is unchanged.
+
+**What changed.**
+- `planConnect` in `one-click.ts` builds the connection from the existing engine pieces only:
+  - Every loose end goes into the socket the learner already picked for it.
+  - Otherwise it goes into the socket the robot guide points at (`simpleEndSocket`: the planned socket, else the first free
+    equivalent one).
+  - Each end goes in through the existing `plugSimpleEnd` the right way round (keyed and latched) and is saved as the usual `plug:` step.
+- An end already in stays where it is, including a shared physical end that another lead put in (two SATA power leads on one modular
+  PSU cable).
+- The result is checked whole before anything is saved: the lead fully connected, no part and no other physical cable changed, and the
+  steps replaying to the same build.
+- Refusals change nothing and use the existing robot lines and engine messages: already connected, its parts not yet in, PC on, closed
+  side panel (the page's existing guard), or a taken or unsuitable socket. Nothing is unplugged elsewhere.
+- The steps are saved as one grouped action through the existing `groups` mechanism; a single missing end is one plain step. There is
+  no new save format.
+- One Undo takes back only those ends. The robot then uses its existing "unplugged the lead again" line instead of "one end", and the
+  lead stays selected.
+- Repeated presses are stopped by the existing step gate, and the button is disabled once the lead is connected.
+- `planInstall` and `planConnect` share one replay check (`replays`).
+- Two labels added (EN/AR), and the connect-cable tests.
+
+**Verification (actual).**
+- Gates passed: type-check, messages, `git diff --check`, build.
+- Vitest: **89 files, 1163 passed, 21 skipped**. Eleven new tests cover:
+  - a loose lead, plus one Undo;
+  - one end already in;
+  - a shared PSU end kept through Undo;
+  - refusals that change nothing: connected, parts missing, PC on, look-alike socket;
+  - an occupied socket refused while the default free equivalent works;
+  - every lead of five valid builds connected with the parts unchanged: the practice air and Core i9 + liquid builds, Z790 air and
+    280 mm liquid, and H81. In the liquid builds, the lead of the front fan taken out for the radiator is refused with nothing changed.
+- Browser, real input, on build **`QJmwbJUJDmdVjqUOayhmO`** (`acceptance/connect-cable.mjs`, desktop 1440): **EN 16/0, AR 16/0**. It covers:
+  - the refusal before the parts are in;
+  - the closed side panel refused with nothing saved;
+  - one press per lead as one action, with the lead kept selected and the camera still;
+  - a double press done once;
+  - one Undo taking back only that lead, with the robot's whole-lead line;
+  - the existing step-by-step plugging, then the button completing the remaining end;
+  - reload, no page errors and no missing site files.
+- The existing full script on the same build, EN 1440: **203/0** (one-click parts, removal, manual wiring, camera, layout).
+- Evidence: `evidence/connect-cable-QJmwbJUJDmdVjqUOayhmO/`. Earlier build `Np7j8N5ujeL9lvFmz4PAp` (14/0 each, before the Undo line, the
+  panel check and the five-build test) is in `evidence/earlier-builds/`, with its harness fault (a uniqueness check over the whole
+  history).
+
+**Limits.**
+- The browser check is desktop only. The PC-on and occupied-socket cases are covered by unit tests, not in the browser.
+- The PR preview built on Vercel but is protected and was not opened.
+- No physical device.
+- Not merged or published.
+
 ## Released to production — one-click installation, 2026-11-28 (Claude, owner-authorized)
 
 The owner approved merging PR #7 and publishing it. **PR #7 was merged** with `gh pr merge --merge --match-head-commit

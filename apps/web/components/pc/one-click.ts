@@ -2,15 +2,17 @@
 // completely, in the right orientation and place, with its latches, clips and screws done. Every step is an
 // existing saved engine transition (the same ones the step-by-step controls take), only in the installing
 // direction. The whole sequence is built and checked on a copy of the build first: a refusal changes nothing,
-// and the page saves the steps as one grouped action, so one Undo takes them all back. Cables are never touched.
+// and the page saves the steps as one grouped action, so one Undo takes them all back. Installing never touches a
+// cable; `planConnect` below connects one selected lead the same way ("Connect selected cable").
 import type { PCBuildState } from "@ytl/contracts";
 import { attachmentOf, nextHandStep, type HandStep } from "./click-assembly";
 import { applyCoolerStep, coolerStepHistory, nextCoolerStep, type CoolerStep } from "./cooler-assembly";
 import {
-  ALL_SIMPLE_PARTS, applySimpleStep, firstAttachment, hasModelledMounting, isM2Key, isPositionKey, isRamKey, lowerSimplePart, lowerSimpleRam, lowerStep, M2_WHOLE_TILT_DEG, partSpec,
+  ALL_SIMPLE_PARTS, applySimpleStep, endStep, firstAttachment, hasModelledMounting, isM2Key, isPositionKey, isRamKey, lowerSimplePart, lowerSimpleRam, lowerStep, M2_WHOLE_TILT_DEG, partSpec,
   placeRadiator, placeSimplePart, prepSimplePart, reseatSimplePart, roleOf, screwSimplePart, setRadiatorScrews, setSimpleMechanism, simpleBlock, simpleCoolerMounting, simpleFansInTheWay,
   simpleKeying, simpleM2Slots, simpleOrientationAdvice, simplePartInstalled, simplePositions, simplePrepFor, simpleRamRecommended, simpleRamSlotOffsets, simpleRamSlots, simpleRequiredScrews,
-  simpleRetention, simpleScrewOrder, type SimpleBlock, type SimpleHeld, type SimplePartKey, type SimpleStep,
+  simpleRetention, simpleScrewOrder, plugSimpleEnd, simpleCableBlock, simpleCableConnected, simpleCableEnds, simpleEndPlugged, simpleEndSocket,
+  type SimpleBlock, type SimpleCableKey, type SimpleHeld, type SimplePartKey, type SimpleStep,
 } from "./simple-model";
 
 type Localized = { en: string; ar: string };
@@ -252,11 +254,50 @@ export function planInstall(state: PCBuildState, key: SimplePartKey, place: stri
     : screwedRun(state, key, at, history);
   if (!run.ok) return run;
   // An explicit end state: the part fully fitted, nothing else moved, and the saved steps replay.
-  if (run.steps.length === 0 || !simplePartInstalled(run.state, key) || touchesOthers(state, run.state, key)) return { ok: false, reason: "refused" };
+  if (run.steps.length === 0 || !simplePartInstalled(run.state, key) || touchesOthers(state, run.state, key) || !replays(state, run)) return { ok: false, reason: "refused" };
+  return { ok: true, steps: run.steps, state: run.state, place: at };
+}
+
+/** Whether the saved steps, taken again from `state`, give exactly the planned build (as reloading the save will). */
+function replays(state: PCBuildState, run: Done): boolean {
   try {
     let replay = state;
     for (const step of run.steps) replay = applySimpleStep(replay, step);
-    if (JSON.stringify(replay) !== JSON.stringify(run.state)) return { ok: false, reason: "refused" };
-  } catch { return { ok: false, reason: "refused" }; }
-  return { ok: true, steps: run.steps, state: run.state, place: at };
+    return JSON.stringify(replay) === JSON.stringify(run.state);
+  } catch { return false; }
+}
+
+/** Why the selected lead cannot be connected now; the build and the saved progress are left exactly as they were. */
+export type ConnectPlan =
+  | { ok: true; steps: SimpleStep[]; state: PCBuildState }
+  | { ok: false; reason: "turnOff" | "alreadyIn" | "fitCableParts" }
+  /** The engine refused an end (a taken or unsuitable socket), in its own words when it gave them. */
+  | { ok: false; reason: "refused"; message?: Localized };
+
+/**
+ * "Connect selected cable": every end of the lead that is not in yet goes into the socket chosen for it (`chosen`, by
+ * end index), else the one the robot guide points at (`simpleEndSocket`: the planned socket, else the first free
+ * equivalent one), the right way round, through the
+ * same `plugSimpleEnd` and saved `plug:` steps. An end already in, also a shared physical end that another lead put in,
+ * stays as it is. Checked whole like `planInstall`: the lead fully connected, no other lead or part changed, the steps
+ * replay. Nothing is unplugged elsewhere and no part, power or other lead is touched.
+ */
+export function planConnect(state: PCBuildState, key: SimpleCableKey, chosen: Readonly<Record<number, string>> = {}): ConnectPlan {
+  if (state.power.pressed) return { ok: false, reason: "turnOff" };
+  if (simpleCableConnected(state, key)) return { ok: false, reason: "alreadyIn" };
+  if (simpleCableBlock(state, key)) return { ok: false, reason: "fitCableParts" };
+  const ends = simpleCableEnds(key);
+  let run: Done = { ok: true, state, steps: [] };
+  for (const [i, end] of ends.entries()) {
+    if (simpleEndPlugged(run.state, end)) continue;
+    const port = chosen[i] ?? simpleEndSocket(run.state, end);
+    const next = take(run, plugSimpleEnd(run.state, key, i, port, false), endStep("plug", key, i, port));
+    if (!next.ok) return { ok: false, reason: "refused", ...("message" in next && next.message ? { message: next.message } : {}) };
+    run = next;
+  }
+  // Only this lead's own physical cables may change, and no part.
+  const own = new Set(ends.map((e) => e.cableId));
+  const others = (s: PCBuildState) => JSON.stringify([s.parts, s.cables.filter((c) => !own.has(c.id))]);
+  if (run.steps.length === 0 || !simpleCableConnected(run.state, key) || others(run.state) !== others(state) || !replays(state, run)) return { ok: false, reason: "refused" };
+  return { ok: true, steps: run.steps, state: run.state };
 }

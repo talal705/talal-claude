@@ -1,0 +1,15 @@
+PASS the button appears on the card when a lead is selected
+PASS before its parts are in: refused with the usual robot line, nothing saved
+PASS one-click part installation still installs every part
+PASS atx: one press connects it completely
+PASS atx: its ends are saved as one action
+PASS atx: the lead stays selected, the camera does not move, the robot confirms
+PASS atx: the button is disabled once it is connected
+FAIL cpuPower: a double press connects it once: 
+PASS one Undo takes back only cpuPower
+PASS the existing controls still plug one end per press
+PASS the button completes the end left loose: one more step, the lead connected
+PASS reload keeps the connections and the grouping
+PASS no uncaught page errors
+PASS no missing site files (/_next, /assets)
+13 passed, 1 failed
