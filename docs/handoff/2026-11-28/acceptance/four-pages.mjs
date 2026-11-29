@@ -194,6 +194,23 @@ try {
   check("six round trips: exactly one 3D canvas on /pc and none on /parts", counts.every((n, i) => n === (i % 2 === 0 ? 1 : 0)), counts.join());
   check("no WebGL context warnings", warnings.length === 0, warnings.slice(0, 2).join(" | "));
 
+  // ---- Home's resume link leads where /pc will open ----
+  const resumeLink = () => page.locator("#welcome").getByRole("link", { name: L.learning.home.resume, exact: true });
+  await press(navLink("home"));
+  check("Home offers to continue the planned build at /pc", (await resumeLink().getAttribute("href")) === "/pc");
+  await page.goto(`${base}/pc?practice=1`);
+  await page.waitForSelector("canvas");
+  await settle(1500);
+  await press(navLink("home"));
+  check("after opening the empty practice build, Home offers no link that would open it as the build", (await resumeLink().count()) === 0 && (await page.locator("#welcome").getByRole("link", { name: L.learning.home.resumePractice, exact: true }).count()) === 0);
+  await press(navLink("parts"));
+  await page.waitForSelector("#planner-title");
+  await press(navLink("home"));
+  await press(resumeLink());
+  await page.waitForSelector("canvas");
+  await settle(1500);
+  check("…and once back on Choose Parts, the link opens the planned build", path() === "/pc" && (await page.evaluate(() => JSON.parse(localStorage.getItem("ytl_pc_plan_v1")).phase)) === "assemble");
+
   // ---- Script weight per page (fresh context each, decoded bytes) and whether the 3D engine loads ----
   for (const route of ["/", "/parts", "/programming", "/pc?practice=1"]) {
     const fresh = await browser.newContext({ viewport: { width, height: 1000 } });

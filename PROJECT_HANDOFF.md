@@ -4,7 +4,7 @@ Current site brand: **بيئة التدريب الافتراضية (VTE)** in Ar
 **Virtual Training Environment (VTE)** in English. Older references below use the former name.
 The repository and hosting identifiers remain `talal-claude`; saved-data keys are unchanged.
 
-## Four main pages and a calmer dark design — Claude, 2026-11-29 (branch `feat/four-pages`; awaiting owner approval, not merged)
+## Four main pages and a calmer dark design — Claude, 2026-11-29 (branch `feat/four-pages`, PR #11; awaiting owner approval, not merged)
 
 Presentation and navigation only. Unchanged: assembly rules, cable compatibility, simulation, programming capabilities, APIs,
 authentication, environment configuration, and every saved-data key and format.
@@ -31,7 +31,8 @@ authentication, environment configuration, and every saved-data key and format.
   Settings and the language switch.
 - **Home** is rebuilt. It has:
   - a short intro and two actions: Choose Parts (tutor target `home:ui:lab-pc` kept) and Programming;
-  - Continue assembly (or Continue practice build) when saved progress exists, read from storage without loading the planner;
+  - Continue assembly (or Continue practice build) when saved progress exists, read from storage without loading the planner. The
+    link matches what `/pc` will open: after the practice build was last used, only a practice build with steps is offered;
   - two path cards, the first with the journey Choose compatible parts → Assemble → Connect and test;
   - an "Also here" row: practice build, Networks lab, My projects.
 - The Home hints of the help robot were rewritten for the new structure.
@@ -60,7 +61,16 @@ authentication, environment configuration, and every saved-data key and format.
 | `/programming` | 897 KiB | — |
 | `/pc?practice=1` | 2493 KiB | 2491 KiB |
 
-**Verification on final build `PBQjy2V5A73sVQm66SniN`** (local production build, real browser input, software GL).
+**Final build `ewksmfFR-EvybKOxnETzk`** (after review). It fixes Home's resume link. Before the fix, after the empty practice build
+was opened, the link said "Continue assembly" but `/pc` reopened the practice build. `four-pages.mjs` gained three checks for this.
+- Gates passed: type-check, messages, `git diff --check`, build. Vitest: 89 files, 1163 passed, 21 skipped.
+- `four-pages.mjs`: **EN 1440 46/0, AR 1440 46/0**. Script weights are unchanged from the table above.
+- `planner-start.mjs`: **EN 1440 11/0**.
+- `one-click.mjs` and `connect-cable.mjs` were not rerun, because the change touches only Home.
+- Evidence: `docs/handoff/2026-11-29/evidence/build-ewksmfFR-EvybKOxnETzk/`, including a screenshot of PC Assembly with a real build
+  (`page-assembly-build-*`).
+
+**Verification on the previous build `PBQjy2V5A73sVQm66SniN`** (local production build, real browser input, software GL).
 - Gates passed: type-check, messages, `git diff --check`, build. Vitest: 89 files, 1163 passed, 21 skipped.
 - `four-pages.mjs`: **EN 1440 43/0, AR 1440 43/0**. It covers:
   - direct entry and the active link on all four pages;
@@ -91,7 +101,12 @@ authentication, environment configuration, and every saved-data key and format.
 - The execution service (C++/Java/C#) is not configured here, so server execution is not tested.
 - `/network`, `/projects` and `/pc?advanced=1` were only checked to open.
 - Message keys that only the old Home used are kept, not deleted.
-- The protected PR preview has not been opened.
+- **PR previews:** for `0269920`, the Vercel and Netlify previews built successfully, but both are protected and were not opened.
+  - Vercel: `https://talal-claude-git-feat-four-pages-talal705.vercel.app` redirects to the Vercel login.
+  - Netlify: `deploy-preview-11--brilliant-cactus-e9ce5b.netlify.app` returns 401.
+  - All checks above ran on local production builds of the same source.
+- The help robot's route hints know only `/` (as before for `/pc`). `/parts` and `/programming` get no page-level hint topic; the
+  labs still provide their own help.
 - Not merged or published.
 
 ## Released to production — "Connect selected cable", 2026-11-28 (Claude, owner-approved)

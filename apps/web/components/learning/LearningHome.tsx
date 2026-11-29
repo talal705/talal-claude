@@ -9,7 +9,8 @@ import { PLAN_KEY, PLAN_PROGRESS_KEY, SIMPLE_SAVE_KEY } from "../pc/storage-keys
 import styles from "./learning.module.css";
 
 /**
- * Saved assembly progress to come back to: the planned build's, else the practice build's (the screen last used wins).
+ * Saved assembly progress to come back to, matching what /pc opens: the practice build when it was the screen last
+ * used (no link if it has no steps), else the planned build's, else the practice build's.
  * Read from storage directly so Home loads no planner or catalog; /pc checks the build fully when it opens.
  */
 function resumeTarget(): "plan" | "practice" | null {
@@ -19,8 +20,9 @@ function resumeTarget(): "plan" | "practice" | null {
     const phase = saved(PLAN_KEY)?.phase;
     const planned = saved(PLAN_PROGRESS_KEY)?.version === 4 && Boolean(saved(PLAN_PROGRESS_KEY)?.plan) && history(PLAN_PROGRESS_KEY) > 0;
     const practice = history(SIMPLE_SAVE_KEY) > 0;
-    if (practice && (phase === "legacy" || !planned)) return "practice";
-    return planned ? "plan" : null;
+    if (phase === "legacy") return practice ? "practice" : null;
+    if (planned) return "plan";
+    return practice ? "practice" : null;
   } catch { return null; }
 }
 
