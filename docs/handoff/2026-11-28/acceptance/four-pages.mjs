@@ -73,8 +73,10 @@ try {
   check("header links reach /parts, /pc and /programming in turn", path() === "/programming");
   await page.goBack(); await settle(900);
   check("Back returns to /pc", path() === "/pc");
-  await page.goBack(); await settle(900);
-  check("Back again returns to /parts with the planner", path() === "/parts" && (await page.locator("#planner-title").count()) === 1);
+  await page.goBack();
+  // Waits for the page instead of a fixed pause: on the public site the planner can take longer than 900 ms to come back.
+  const backToParts = await page.waitForFunction(() => location.pathname === "/parts" && !!document.querySelector("#planner-title"), null, { timeout: 10000 }).then(() => true, () => false);
+  check("Back again returns to /parts with the planner", backToParts, `${path()}, planner headings: ${await page.locator("#planner-title").count()}`);
   await page.goForward(); await settle(900);
   check("Forward returns to /pc", path() === "/pc");
 

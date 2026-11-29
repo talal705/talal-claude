@@ -4,6 +4,46 @@ Current site brand: **بيئة التدريب الافتراضية (VTE)** in Ar
 **Virtual Training Environment (VTE)** in English. Older references below use the former name.
 The repository and hosting identifiers remain `talal-claude`; saved-data keys are unchanged.
 
+## Released to production — final review fixes, 2026-11-30 (Claude, owner-approved)
+
+**Merge and deployment.**
+- PR #13 was merged with `--merge --match-head-commit 6f8112b…` into **`main` = `a0a1fa025edad94d78daa415aaa0b587ddffa0d8`**.
+- Its tree is identical to the tested head `6f8112b`, and all PR checks passed.
+- The Vercel status on `a0a1fa0` was success, deployment `Hui3qyg8RPVGCtyoCxNbPvsYCH2T`. The Vercel dashboard was not opened.
+- Login-free proof that production switched: `/pc` changed its title from "Build a PC" to "PC Assembly" / "تركيب الكمبيوتر".
+- The Netlify legacy host was not verified.
+
+**Live checks on `https://talal-claude.vercel.app`.** Fresh Playwright contexts, no login, real UI input, software GL, desktop 1440.
+
+| Script | EN | AR |
+|---|---|---|
+| four-pages | 61/0 | 61/0 |
+| shared-end | 10/0 | 10/0 |
+| connect-cable | 16/0 | 16/0 |
+| one-click | 203/0 | 203/0 |
+| planner-start | 11/0 | — |
+
+- **Total: 591 passed, 0 failed.** The live runs confirm:
+  - **Programming:** JavaScript, TypeScript and Python run; HTML & CSS previews and shows its page script's output; C++, Java and C#
+    are shown as unavailable; drafts are kept.
+  - **Assembly:** the 3D scene renders (screenshot `page-assembly-build-*`).
+- **One harness fault, rerun and passed.** The first AR `four-pages` run failed "Back again returns to /parts" after a fixed
+  900 ms pause.
+  - Six repeated live probes found the planner back within 10 ms of navigation every time.
+  - The check now waits for the page (up to 10 s) and reports what it saw.
+  - The failed log is in `harness-failed/`.
+- Live script weights:
+  - Home: 803 KiB
+  - `/parts`: 1042 KiB
+  - `/programming`: 898 KiB
+  - `/pc?practice=1`: 2494 KiB (the only page that loads the 3D engine)
+- Evidence: `docs/handoff/2026-11-30/evidence/production-a0a1fa0/`.
+
+**Limits.**
+- Desktop only: no physical phone or tablet, and the Netlify legacy host is not checked (neither is required for this release).
+- C++, Java and C# need an execution service that this site does not have.
+- This record is a documentation-only follow-up. Its deployment changes no product source.
+
 ## Final review of the four-page release — Claude, 2026-11-30 (branch `review/four-pages-final`, from `main` `891eb23`)
 
 The redesign was already merged (`647280c`) and served by production. This review compared every requested area with the
