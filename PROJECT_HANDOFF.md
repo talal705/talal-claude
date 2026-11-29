@@ -4,7 +4,38 @@ Current site brand: **بيئة التدريب الافتراضية (VTE)** in Ar
 **Virtual Training Environment (VTE)** in English. Older references below use the former name.
 The repository and hosting identifiers remain `talal-claude`; saved-data keys are unchanged.
 
-## Four main pages and a calmer dark design — Claude, 2026-11-29 (branch `feat/four-pages`, PR #11; awaiting owner approval, not merged)
+## Released to production — Four main pages and a calmer dark design, 2026-11-29 (Claude, owner-approved)
+
+The owner approved merging PR #11 and publishing it. **PR #11 was merged** with `--merge --match-head-commit 3830ed7…` into
+**`main` = `647280c89d5eb0a9fe2bc3dd48614763e2def3d8`**. Its tree is identical to the reviewed head `3830ed7`, and all PR checks passed.
+
+**Production deployment.**
+- The Vercel status on `647280c` was success, deployment `Buhnwj8EDDPB63Z58qhu5x2pgMED`. The Vercel dashboard was not opened.
+- Login-free proof that `https://talal-claude.vercel.app` switched: `/parts` returned 404 before the merge and 200 after it.
+- The Netlify legacy second host was not verified.
+
+**Live checks on the public site.** Fresh Playwright contexts, no Vercel login, real UI input, software GL, desktop 1440.
+
+| Script | EN | AR |
+|---|---|---|
+| `four-pages.mjs` | 46/0 | 46/0 |
+| `connect-cable.mjs` | 16/0 | 16/0 |
+| `planner-start.mjs` | 11/0 | — |
+
+- **Total: 135 passed, 0 failed.**
+- Live script weights:
+  - Home: 803 KiB
+  - `/parts`: 1042 KiB
+  - `/programming`: 898 KiB
+  - `/pc?practice=1`: 2494 KiB (the only page that loads the 3D engine)
+- Logs and screenshots: `docs/handoff/2026-11-29/evidence/production-647280c/`.
+
+**Limits.**
+- No phone or physical-device check.
+- The execution service (C++/Java/C#) is not configured.
+- This documentation update follows in its own PR.
+
+## Four main pages and a calmer dark design — Claude, 2026-11-29 (PR #11, merged as `647280c`, see above)
 
 Presentation and navigation only. Unchanged: assembly rules, cable compatibility, simulation, programming capabilities, APIs,
 authentication, environment configuration, and every saved-data key and format.
