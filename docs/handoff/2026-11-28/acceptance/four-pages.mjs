@@ -1,7 +1,9 @@
 // The four main pages through real browser input (desktop): direct entry and active navigation, old links, Back and
 // Forward, language switching, the planner (add/remove, compatibility), the exact build into assembly, editing the
-// plan (valid steps kept, invalid ones dropped), programming drafts across pages and reloads, repeated navigation
-// without duplicate 3D canvases, script weight per page, page errors and missing files.
+// plan (valid steps kept, invalid ones dropped), page titles, Home's resume link, programming drafts across pages,
+// reloads, an immediate leave and language switching, every in-browser language run (and the runner languages shown
+// as unavailable), repeated navigation without duplicate 3D canvases or editors, script weight per page, page errors
+// and missing files.
 // Usage: node four-pages.mjs [en|ar] [width] [base URL]
 import { chromium } from "@playwright/test";
 import { mkdirSync, readFileSync } from "node:fs";
@@ -55,6 +57,8 @@ try {
     await settle(800);
     check(`${route}: opens directly with its heading`, (await page.locator("h1").first().innerText()).includes(heading), await page.locator("h1").first().innerText());
     check(`${route}: the shared navigation marks ${N[key]} as current`, (await current()) === N[key] && (await nav.getByRole("link").count()) === 4, await current());
+    const title = key === "home" ? C.site.name : `${N[key]} | ${C.site.name}`;
+    check(`${route}: the page title is "${title}"`, (await page.title()) === title, await page.title());
     const main = page.locator("main");
     if (route === "/pc") check("/pc with no build: points to Choose Parts and the practice build, no scene", (await main.getByRole("link", { name: P.noBuildChoose, exact: true }).count()) === 1 && (await main.getByRole("link", { name: P.legacyBuild, exact: true }).count()) === 1 && (await page.locator("canvas").count()) === 0);
     await shot(`page-${key}`);
@@ -179,6 +183,58 @@ try {
   check("C++ is labelled as not runnable here (no execution service on this server)", cpp.includes(L.learning.notOnThisSite), cpp);
   await select.selectOption("python");
   check("switching back keeps the Python draft", (await editor.inputValue()) === 'print("vte draft kept")');
+  // An edit made just before leaving, with no pause, is kept.
+  await editor.fill('print("typed then left at once")');
+  await navLink("home").click();
+  await page.waitForURL((u) => new URL(u).pathname === "/");
+  await press(navLink("programming"));
+  await page.waitForSelector("textarea");
+  check("an edit made just before leaving (no pause) is kept", (await editor.inputValue()) === 'print("typed then left at once")');
+  await press(page.locator(`button.locale-switch[lang="${other}"]`));
+  await page.waitForFunction((l) => document.documentElement.lang === l, other);
+  await settle(1000);
+  check("switching language on Programming keeps the page, the language and the draft", path() === "/programming" && (await page.locator("#programming select").first().inputValue()) === "python" && (await page.locator("#programming textarea").inputValue()) === 'print("typed then left at once")');
+  await press(page.locator(`button.locale-switch[lang="${locale}"]`));
+  await page.waitForFunction((l) => document.documentElement.lang === l, locale);
+  await settle(1000);
+  // Every language Home says runs in the browser does run here.
+  const runButton = page.getByRole("button", { name: new RegExp(`^${escape(L.learning.run)}`) });
+  async function runs(track, code, expected, timeout = 30000) {
+    await select.selectOption(track);
+    await editor.fill(code);
+    await press(runButton);
+    return page.waitForFunction((re) => new RegExp(re).test(document.body.innerText), expected, { timeout }).then(() => true, () => false);
+  }
+  check("TypeScript runs in the browser and prints its output", await runs("typescript", 'const n: number = 6 * 7;\nconsole.log("vte ts " + n);', "vte ts 42"));
+  check("Python runs in the browser (the site's own runtime) and prints its output", await runs("python", 'print("vte py", 6 * 7)', "vte py 42", 120000));
+  await select.selectOption("html_css");
+  await editor.fill('<h1 id="vte">vte html ok</h1>\n<script>console.log("vte page script " + 6 * 7);</script>');
+  await press(runButton);
+  let previewed = false;
+  for (let i = 0; i < 20 && !previewed; i++) {
+    for (const frame of page.frames()) if (await frame.evaluate(() => document.body?.innerText ?? "").then((s) => s.includes("vte html ok"), () => false)) previewed = true;
+    if (!previewed) await settle(500);
+  }
+  check("HTML & CSS shows its page in the preview", previewed);
+  check("…and the page's own script runs, its console output shown", await page.waitForFunction(() => /vte page script 42/.test(document.body.innerText), null, { timeout: 15000 }).then(() => true, () => false));
+  // Languages that need a code runner say so, and cannot be run.
+  for (const [track, name] of [["cpp", "C++"], ["java", "Java"], ["csharp", "C#"]]) {
+    await select.selectOption(track);
+    await settle(400);
+    const status = await page.locator("#programming [role=status][data-status]").innerText();
+    check(`${name}: labelled unavailable, Run disabled, and the reason shown (no execution service here)`, (await runButton.isDisabled()) && status === L.learning.serverTrackUnavailable.replace("{language}", name), status);
+  }
+  await select.selectOption("python");
+  check("after trying every language the Python draft is the last one written, not an example", (await editor.inputValue()) === 'print("vte py", 6 * 7)');
+  // Repeated visits: one editor each time, never a second one.
+  const editors = [];
+  for (let i = 0; i < 4; i++) {
+    await press(navLink("home"));
+    await press(navLink("programming"));
+    await page.waitForSelector("textarea");
+    editors.push(await page.locator("textarea").count());
+  }
+  check("four round trips: exactly one code editor each time", editors.every((n) => n === 1), editors.join());
 
   // ---- Repeated navigation: one canvas on PC Assembly, none elsewhere, no WebGL context pile-up ----
   const counts = [];

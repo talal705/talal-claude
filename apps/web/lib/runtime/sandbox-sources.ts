@@ -383,7 +383,7 @@ export function previewBootstrap(nonce: string): string {
     }
     var body = init && init.body !== undefined && init.body !== null ? init.body : null;
     if (body !== null && typeof body !== "string") {
-      return Promise.reject(new TypeError("Send the body as text, for example JSON.stringify({ title: \"...\" })."));
+      return Promise.reject(new TypeError("Send the body as text, for example JSON.stringify({ title: '...' })."));
     }
     return new Promise(function (resolve, reject) {
       var requestId = nextRequest++;

@@ -1,0 +1,11 @@
+FAIL run completed without an exception: TimeoutError: locator.click: Timeout 25000ms exceeded.
+Call log:
+  - waiting for getByRole('radio', { name: /^ألعاب/ })
+    - locator resolved to <button role="radio" type="button" aria-checked="false" class="v0LjPq_purposeCard">…</button>
+  - attempting click action
+    - waiting for element to be visible, enabled and stable
+
+DIAGNOSTIC null
+PASS no uncaught page errors
+PASS no missing site files (/_next, /assets)
+2 passed, 1 failed

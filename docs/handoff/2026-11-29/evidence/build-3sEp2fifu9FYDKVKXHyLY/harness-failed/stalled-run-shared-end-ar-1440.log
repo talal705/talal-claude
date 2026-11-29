@@ -1,0 +1,7 @@
+FAIL run completed without an exception: TimeoutError: locator.scrollIntoViewIfNeeded: Timeout 24984.976ms exceeded.
+Call log:
+  - attempting scroll into view action
+    - waiting for element to be stable
+
+PASS no uncaught page errors
+1 passed, 1 failed

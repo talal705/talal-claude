@@ -1,0 +1,66 @@
+PASS /: opens directly with its heading
+PASS /: the shared navigation marks الرئيسية as current
+PASS /: the page title is "بيئة التدريب الافتراضية (VTE)"
+PASS /parts: opens directly with its heading
+PASS /parts: the shared navigation marks اختيار القطع as current
+PASS /parts: the page title is "اختيار القطع | بيئة التدريب الافتراضية (VTE)"
+PASS /pc: opens directly with its heading
+PASS /pc: the shared navigation marks تركيب الكمبيوتر as current
+PASS /pc: the page title is "تركيب الكمبيوتر | بيئة التدريب الافتراضية (VTE)"
+PASS /pc with no build: points to Choose Parts and the practice build, no scene
+PASS /programming: opens directly with its heading
+PASS /programming: the shared navigation marks البرمجة as current
+PASS /programming: the page title is "البرمجة | بيئة التدريب الافتراضية (VTE)"
+PASS header links reach /parts, /pc and /programming in turn
+PASS Back returns to /pc
+PASS Back again returns to /parts with the planner
+PASS Forward returns to /pc
+PASS an old /#programming link opens the Programming page
+PASS /network still opens
+PASS /projects still opens
+PASS /pc?advanced=1 still opens
+PASS /pc?practice=1 opens the practice build's assembly
+PASS planner: a suggested build
+PASS planner: DDR4 on the DDR5 board is explained and Start is disabled
+PASS planner: a second drive is added
+PASS planner: its own Remove from my build takes it out
+PASS planner: the build survives a reload
+PASS switching language on Choose Parts keeps the page and the build
+PASS Start assembly opens /pc with exactly the selected build
+PASS three parts installed by one click each
+PASS Edit my build returns to Choose Parts with the same build
+PASS starting again unchanged keeps every step and grouped action
+PASS a changed plan keeps the CPU and memory steps and drops the removed drive's own steps
+PASS …the kept installations are still one action each, and the change is reported
+PASS the Python draft and language survive leaving and returning
+PASS …and a reload
+PASS JavaScript runs in the browser and prints its output
+PASS C++ is labelled as not runnable here (no execution service on this server)
+PASS switching back keeps the Python draft
+PASS an edit made just before leaving (no pause) is kept
+PASS switching language on Programming keeps the page, the language and the draft
+PASS TypeScript runs in the browser and prints its output
+PASS Python runs in the browser (the site's own runtime) and prints its output
+PASS HTML & CSS shows its page in the preview
+PASS …and the page's own script runs, its console output shown
+PASS C++: labelled unavailable, Run disabled, and the reason shown (no execution service here)
+PASS Java: labelled unavailable, Run disabled, and the reason shown (no execution service here)
+PASS C#: labelled unavailable, Run disabled, and the reason shown (no execution service here)
+PASS after trying every language the Python draft is the last one written, not an example
+PASS four round trips: exactly one code editor each time
+PASS six round trips: exactly one 3D canvas on /pc and none on /parts
+PASS no WebGL context warnings
+PASS Home offers to continue the planned build at /pc
+PASS after opening the empty practice build, Home offers no link that would open it as the build
+PASS …and once back on Choose Parts, the link opens the planned build
+MEASURE /: 803 KiB of scripts, 3D engine loaded: false
+PASS / does not load the 3D engine
+MEASURE /parts: 1041 KiB of scripts, 3D engine loaded: false
+PASS /parts does not load the 3D engine
+MEASURE /programming: 897 KiB of scripts, 3D engine loaded: false
+PASS /programming does not load the 3D engine
+MEASURE /pc?practice=1: 2493 KiB of scripts, 3D engine loaded: true
+PASS /pc?practice=1: the 3D engine loads on the assembly page
+PASS no uncaught page errors
+PASS no missing site files (/_next, /assets)
+61 passed, 0 failed
