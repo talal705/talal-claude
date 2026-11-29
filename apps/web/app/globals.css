@@ -1,13 +1,15 @@
 @import "tailwindcss";
 
 :root {
-  --bg: #050506;
-  --surface: #0d0d10;
-  --surface-raised: #15151a;
-  --border: #26262d;
-  --text: #ffffff;
-  --text-soft: #c4c4cc;
-  --text-muted: #9a9aa6;
+  /* Comfortable dark: deep blue-gray page, slightly lighter panels, soft light text, restrained cyan accent. */
+  --bg: #0e131a;
+  --surface: #141a23;
+  --surface-raised: #1a222d;
+  --border: #29323e;
+  --border-strong: #3a4656;
+  --text: #e8edf3;
+  --text-soft: #bec8d4;
+  --text-muted: #919cab;
   --accent: #22d3ee;
   --accent-strong: #67e8f9;
   --accent-deep: #12305c;
@@ -31,7 +33,7 @@ html {
 
 body {
   min-height: 100dvh;
-  background: radial-gradient(120% 80% at 50% -10%, #101522 0%, var(--bg) 55%) fixed;
+  background: radial-gradient(120% 80% at 50% -10%, #17202d 0%, var(--bg) 55%) fixed;
   background-color: var(--bg);
   color: var(--text);
   font-family: var(--font-ui);
@@ -63,11 +65,10 @@ body {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 12px 28px;
-  padding: 14px clamp(16px, 4vw, 40px);
+  gap: 10px 28px;
+  padding: 12px clamp(16px, 4vw, 40px);
   border-bottom: 1px solid var(--border);
-  background: var(--gloss), rgba(8, 8, 10, 0.9);
-  box-shadow: var(--edge);
+  background: rgba(14, 19, 26, 0.94);
 }
 .site-name {
   font-weight: 700;
@@ -93,7 +94,7 @@ body {
 }
 .nav-link:hover {
   color: var(--text);
-  background: rgba(34, 211, 238, 0.1);
+  background: var(--surface-raised);
 }
 .locale-switch {
   padding: 8px 14px;
@@ -199,7 +200,7 @@ html[lang="ar"] .hero-heading {
 
 .nav-link[aria-current="page"] {
   color: var(--text);
-  background: rgba(34, 211, 238, 0.12);
+  background: var(--surface-raised);
   box-shadow: inset 0 -2px 0 var(--accent);
 }
 .header-actions {

@@ -45,9 +45,9 @@
     "hints": {
       "home": {
         "title": "Not sure where to start?",
-        "level1": "Choose Help me start for a clear first step, or Start on my own to explore freely.",
-        "level2": "Programming is in the middle of the page. PC assembly is at the end.",
-        "level3": "Choose PC assembly to jump to the builder, or Programming to run your first example."
+        "level1": "Choose Parts starts the PC path; Programming opens the code lab.",
+        "level2": "Use the menu at the top to move between Home, Choose Parts, PC Assembly and Programming.",
+        "level3": "Start with Choose Parts, or open Programming and run your first example."
       },
       "generic": {
         "symptom": "Something is not right yet. What did you expect to happen, and what happened instead?"

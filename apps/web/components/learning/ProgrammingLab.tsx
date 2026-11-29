@@ -166,7 +166,6 @@ export function ProgrammingLab({ guided, onGuidedChange, runnerConfigured = true
   const statusKey = runtimeLoading ? "runtimeLoading" : busy ? (track === "html_css" && status === "running" ? "previewReady" : "running") : result ? result.status === "success" ? "runSuccess" : result.status === "runner_unavailable" ? "runnerUnavailable" : result.status === "cancelled" ? "stopped" : "runError" : "runReady";
 
   return <section id="programming" className={styles.programming} aria-labelledby="programming-title">
-    <div className={styles.sectionLabel}><span>01 /</span> {t("codeSection")}</div>
     <div className={styles.sectionHeading}><div><h2 id="programming-title">{t("codeTitle")}</h2><p>{t("codeIntro")}</p></div><span className={styles.saved}>{t("autoSave")}</span></div>
     <div className={styles.toolbar}>
       <label>{t("language")}<select value={track} onChange={(event) => changeTrack(event.target.value as CodeTrack)}>{TRACKS.map((item) => <option value={item.id} key={item.id}>{cannotRunHere(item.id) ? `${item.name} — ${t("notOnThisSite")}` : item.name}</option>)}</select></label>

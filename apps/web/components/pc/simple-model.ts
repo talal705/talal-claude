@@ -285,7 +285,7 @@ export type SimpleRemoveBlock = "turnOffFirst" | "removeCoolerFirst" | "unplugCo
  */
 export type SimpleRule = "needsLiquidCooler";
 // Keep the original storage key so an existing learner's progress can migrate in place.
-export const SIMPLE_SAVE_KEY = "ytl_simple_pc_v1";
+export { SIMPLE_SAVE_KEY } from "./storage-keys";
 export const emptySimpleSnapshot = (): SimpleSnapshot =>
   active.kind === "plan" ? { version: 4, plan: active.plan, placed: [], connected: [], history: [], powered: false } : { version: 3, placed: [], connected: [], history: [], powered: false };
 
