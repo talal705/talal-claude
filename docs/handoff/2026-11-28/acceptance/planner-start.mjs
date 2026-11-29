@@ -44,7 +44,7 @@ async function restart() {
   await page.waitForTimeout(3500);
 }
 try {
-  await page.goto(`${base}/pc`);
+  await page.goto(`${base}/parts`);
   await page.waitForSelector("#planner-title");
   await press(page.getByRole("radio", { name: new RegExp(`^${escape(P.purposes.gaming.name)}`) }));
   await press(page.getByRole("button", { name: P.helpMe, exact: true }));

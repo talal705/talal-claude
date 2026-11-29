@@ -4,6 +4,111 @@ Current site brand: **بيئة التدريب الافتراضية (VTE)** in Ar
 **Virtual Training Environment (VTE)** in English. Older references below use the former name.
 The repository and hosting identifiers remain `talal-claude`; saved-data keys are unchanged.
 
+## Four main pages and a calmer dark design — Claude, 2026-11-29 (branch `feat/four-pages`, PR #11; awaiting owner approval, not merged)
+
+Presentation and navigation only. Unchanged: assembly rules, cable compatibility, simulation, programming capabilities, APIs,
+authentication, environment configuration, and every saved-data key and format.
+
+**Routes.**
+
+| Route | Page |
+|---|---|
+| `/` | Home |
+| `/parts` | Choose Parts |
+| `/pc` | PC Assembly |
+| `/programming` | Programming |
+
+- **Secondary pages, unchanged and linked from Home:** `/network`, `/projects`, `/pc?practice=1` (practice build), and
+  `/pc?advanced=1` (the detailed workspace for old saved builds).
+- **Old links:**
+  - `/#programming` now opens `/programming`.
+  - `/pc` opens the assembly of the saved build.
+  - A learner last in the practice build returns to it, as before.
+  - With no build, `/pc` shows a card pointing to Choose Parts and the practice build. It never overwrites anything.
+
+**What changed.**
+- One shared header on every page: the VTE name, Home / Choose Parts / PC Assembly / Programming (`aria-current` on the active one),
+  Settings and the language switch.
+- **Home** is rebuilt. It has:
+  - a short intro and two actions: Choose Parts (tutor target `home:ui:lab-pc` kept) and Programming;
+  - Continue assembly (or Continue practice build) when saved progress exists, read from storage without loading the planner. The
+    link matches what `/pc` will open: after the practice build was last used, only a practice build with steps is offered;
+  - two path cards, the first with the journey Choose compatible parts → Assemble → Connect and test;
+  - an "Also here" row: practice build, Networks lab, My projects.
+- The Home hints of the help robot were rewritten for the new structure.
+- **Choose Parts** is the existing `BuildPlanner` on its own page. Start Assembly uses the existing progress rebasing, then opens `/pc`;
+  a "steps kept / undone" notice is passed for one view through `sessionStorage`, which is not saved progress.
+- **PC Assembly** is the existing `SimplePcLab`. Edit my build opens `/parts`.
+- **Programming** is the existing `ProgrammingLab`, unchanged except that its old home numbering label is removed. Drafts and the
+  selected language stay in `CODE_SAVE_KEY`; Learn / On my own stays on the page.
+- The Home entry cards "Help me start / Start on my own" were removed. They only chose that same Learn / On my own mode, which remains
+  on the Programming page.
+- `PcBuilder.tsx` is split into `PartsPlanner` and `PcAssembly`, reusing the same code. The storage key names moved to
+  `pc/storage-keys.ts`; their values are unchanged.
+- **Dark theme:** deep blue-gray page (`--bg #0e131a`), slightly lighter panels, softer light text (`--text #e8edf3`), the same
+  restrained cyan accent, and a calmer header. A smaller home title, and a centred empty-state card on PC Assembly.
+
+**Loading.**
+- Home, Choose Parts and Programming do not load the 3D engine; only PC Assembly does.
+- Leaving PC Assembly unmounts its scene: across six round trips there was exactly one canvas on `/pc`, none on `/parts`, and no WebGL
+  context warnings.
+- Scripts per page (decoded, fresh context, desktop), local final build compared with today's production:
+
+| Page | This build | Production today |
+|---|---:|---:|
+| Home `/` | 803 KiB | 901 KiB (which still held the programming section) |
+| `/parts` | 1041 KiB | — (the old `/pc` planner: 1241 KiB) |
+| `/programming` | 897 KiB | — |
+| `/pc?practice=1` | 2493 KiB | 2491 KiB |
+
+**Final build `ewksmfFR-EvybKOxnETzk`** (after review). It fixes Home's resume link. Before the fix, after the empty practice build
+was opened, the link said "Continue assembly" but `/pc` reopened the practice build. `four-pages.mjs` gained three checks for this.
+- Gates passed: type-check, messages, `git diff --check`, build. Vitest: 89 files, 1163 passed, 21 skipped.
+- `four-pages.mjs`: **EN 1440 46/0, AR 1440 46/0**. Script weights are unchanged from the table above.
+- `planner-start.mjs`: **EN 1440 11/0**.
+- `one-click.mjs` and `connect-cable.mjs` were not rerun, because the change touches only Home.
+- Evidence: `docs/handoff/2026-11-29/evidence/build-ewksmfFR-EvybKOxnETzk/`, including a screenshot of PC Assembly with a real build
+  (`page-assembly-build-*`).
+
+**Verification on the previous build `PBQjy2V5A73sVQm66SniN`** (local production build, real browser input, software GL).
+- Gates passed: type-check, messages, `git diff --check`, build. Vitest: 89 files, 1163 passed, 21 skipped.
+- `four-pages.mjs`: **EN 1440 43/0, AR 1440 43/0**. It covers:
+  - direct entry and the active link on all four pages;
+  - header navigation, Back and Forward;
+  - `/#programming`, `/network`, `/projects`, `/pc?advanced=1`, `/pc?practice=1`;
+  - planner purpose, help, the DDR4/DDR5 warning, storage add/remove, reload, and language switching keeping the build;
+  - Start Assembly with exactly that build;
+  - an unchanged edit keeping every step and group;
+  - removing a drive dropping its steps but keeping the CPU and memory installations as whole actions (the board's own heatsink and
+    latch steps stay, per the existing rebase), with the change reported;
+  - Programming: a Python draft and language kept across pages and a reload; JavaScript run, printing its output; C++ labelled
+    unavailable (no execution service);
+  - repeated navigation, script weight, no page errors and no missing files.
+- `one-click.mjs`: **EN 1440 203/0, AR 1440 203/0, EN 430 200/0** (430 is Chromium touch emulation). It covers one click per part,
+  refusals, place choice, Undo, reload, older saves, removal, a lead, RGB, camera, the left sidebar, language switching, the practice
+  liquid cooler, and plan edits.
+- `connect-cable.mjs`: **EN 1440 16/0, AR 1440 16/0**.
+- `planner-start.mjs`: **EN 1440 11/0**.
+- **Total: 735 passed, 0 failed.** Evidence: `docs/handoff/2026-11-29/evidence/build-PBQjy2V5A73sVQm66SniN/`.
+- Harness faults on the earlier build `snLEoZS7…` are kept in the evidence folder's `harness-failed/` (the file is named after that build):
+  - the empty-state link counted together with the header link of the same name;
+  - a removed drive's board steps expected to go.
+- **Earlier build `3HM-DK1Y…`:** its run was stopped when the baseline showed Home loading the planner (1046 KiB). Fixed before the
+  final build.
+
+**Limits / not verified.**
+- Desktop-first: one phone-width run only, no physical device.
+- The execution service (C++/Java/C#) is not configured here, so server execution is not tested.
+- `/network`, `/projects` and `/pc?advanced=1` were only checked to open.
+- Message keys that only the old Home used are kept, not deleted.
+- **PR previews:** for `0269920`, the Vercel and Netlify previews built successfully, but both are protected and were not opened.
+  - Vercel: `https://talal-claude-git-feat-four-pages-talal705.vercel.app` redirects to the Vercel login.
+  - Netlify: `deploy-preview-11--brilliant-cactus-e9ce5b.netlify.app` returns 401.
+  - All checks above ran on local production builds of the same source.
+- The help robot's route hints know only `/` (as before for `/pc`). `/parts` and `/programming` get no page-level hint topic; the
+  labs still provide their own help.
+- Not merged or published.
+
 ## Released to production — "Connect selected cable", 2026-11-28 (Claude, owner-approved)
 
 The owner approved merging PR #9 and publishing it. **PR #9 was merged** with `--merge --match-head-commit cd8fab2…` into **`main` =

@@ -4,6 +4,10 @@
     "tagline": "Build your PC and explore your network with an assistant that explains problems and helps you fix them."
   },
   "nav": {
+    "home": "Home",
+    "parts": "Choose Parts",
+    "assembly": "PC Assembly",
+    "programming": "Programming",
     "buildPC": "Build a PC",
     "networks": "Explore Networks",
     "myProjects": "My Projects",

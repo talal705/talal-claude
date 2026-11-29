@@ -1500,6 +1500,9 @@
       "case": "Case"
     },
     "planner": {
+      "noBuildTitle": "No build to assemble yet",
+      "noBuildText": "Choose compatible parts first, then start the assembly from your build. Or try the ready-made practice build.",
+      "noBuildChoose": "Choose Parts",
       "title": "Plan your PC",
       "intro": "Pick what the computer is for, choose parts, check compatibility, then build it.",
       "stepPurpose": "1 · Purpose",
@@ -1945,6 +1948,31 @@
     }
   },
   "learning": {
+    "home": {
+      "intro": "Learn computers and code by doing: choose and assemble a PC in 3D, or write and run code, with a helper when you need one.",
+      "choose": "Choose Parts",
+      "code": "Go to Programming",
+      "resume": "Continue assembly",
+      "resumePractice": "Continue practice build",
+      "pathsTitle": "Learning paths",
+      "pcTitle": "Build a PC",
+      "pcText": "Pick real parts with compatibility checks, then fit them in a 3D workspace where one button installs each part and the robot explains every step.",
+      "journeyLabel": "The PC journey",
+      "journey1": "Choose compatible parts",
+      "journey2": "Assemble",
+      "journey3": "Connect and test",
+      "codeTitle": "Learn programming",
+      "codeText": "Pick a language, follow an example or try your own idea, and run it.",
+      "codeFact1": "HTML & CSS, JavaScript, TypeScript and Python run in your browser.",
+      "codeFact2": "Your drafts are saved on this device, and the helper explains errors.",
+      "toolsTitle": "Also here",
+      "toolPractice": "Practice build",
+      "toolPracticeText": "A ready set of parts to assemble right away.",
+      "toolNetwork": "Networks lab",
+      "toolNetworkText": "Connect devices and find out why a network works.",
+      "toolProjects": "My projects",
+      "toolProjectsText": "Projects saved on this device."
+    },
     "name": "Virtual Training Environment (VTE)",
     "eyebrow": "Learn by doing",
     "tagline": "Build your PC. Write your code. Find your way.",
