@@ -1,0 +1,30 @@
+PASS /: opens directly with its heading
+PASS /: the shared navigation marks الرئيسية as current
+PASS /: the page title is "بيئة التدريب الافتراضية (VTE)"
+PASS /parts: opens directly with its heading
+PASS /parts: the shared navigation marks اختيار القطع as current
+PASS /parts: the page title is "اختيار القطع | بيئة التدريب الافتراضية (VTE)"
+PASS /pc: opens directly with its heading
+PASS /pc: the shared navigation marks تركيب الكمبيوتر as current
+PASS /pc: the page title is "تركيب الكمبيوتر | بيئة التدريب الافتراضية (VTE)"
+PASS /pc with no build: points to Choose Parts and the practice build, no scene
+PASS /programming: opens directly with its heading
+PASS /programming: the shared navigation marks البرمجة as current
+PASS /programming: the page title is "البرمجة | بيئة التدريب الافتراضية (VTE)"
+PASS header links reach /parts, /pc and /programming in turn
+PASS Back returns to /pc
+PASS Back again returns to /parts with the planner
+PASS Forward returns to /pc
+PASS an old /#programming link opens the Programming page
+PASS /network still opens
+PASS /projects still opens
+PASS /pc?advanced=1 still opens
+PASS /pc?practice=1 opens the practice build's assembly
+FAIL run completed without an exception: TimeoutError: locator.scrollIntoViewIfNeeded: Timeout 24546.17100000009ms exceeded.
+Call log:
+  - attempting scroll into view action
+    - waiting for element to be stable
+
+PASS no uncaught page errors
+PASS no missing site files (/_next, /assets)
+24 passed, 1 failed

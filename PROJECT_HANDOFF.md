@@ -4,6 +4,67 @@ Current site brand: **بيئة التدريب الافتراضية (VTE)** in Ar
 **Virtual Training Environment (VTE)** in English. Older references below use the former name.
 The repository and hosting identifiers remain `talal-claude`; saved-data keys are unchanged.
 
+## Final review of the four-page release — Claude, 2026-11-30 (branch `review/four-pages-final`, from `main` `891eb23`)
+
+The redesign was already merged (`647280c`) and served by production. This review compared every requested area with the
+existing acceptance scripts, added checks for the gaps, and fixed two confirmed defects.
+
+**Fixed.**
+1. **PC Assembly page title.** It said "Build a PC" / "ركّب كمبيوتر" instead of the header's "PC Assembly" / "تركيب الكمبيوتر".
+   - `app/pc/page.tsx` now uses `nav.assembly`.
+   - `?advanced=1` keeps the detailed workspace's own title.
+2. **HTML & CSS preview script (existed before the redesign, since `2b822ec`).**
+   - In the preview bootstrap template, `\"...\"` was emitted as bare `"`, so the whole bootstrap failed to parse.
+   - The learner's page still showed, but its console output never appeared, and every preview raised an uncaught
+     `SyntaxError: missing ) after argument list`. This was reproduced on production `891eb23`.
+   - Fixed with single quotes in `lib/runtime/sandbox-sources.ts`.
+   - The new `sandbox-sources.test.ts` parses every generated sandbox script; it fails on the old line.
+
+**Reviewed, no defect.**
+- **Programming execution.** C++, Java and C# have been unavailable on this site since `2dfffb5`: production has no
+  `SESSION_SECRET`, so there is no execution service. The redesign passes the same `runnerConfigured` as the old Home, so this
+  is not a regression. They are labelled "not available on this site", Run is disabled, and the reason is shown; this is now checked
+  per language. Nothing was added to make them run.
+- **Drafts.** Saved on every change (no delay), so an edit made just before leaving is kept. The checks cover this plus language
+  switching and reloads. The lab has one file per language; there are no multi-file projects in it. `/projects` is the separate
+  saved-projects page and is unchanged.
+- **The old Home's `aiConfigured`** was unused, so not passing it on is not a loss.
+- **Route hints.** Only `/` has page-level hints, as before for `/pc`.
+
+**New checks.**
+- `four-pages.mjs` now also covers:
+  - page titles per route in EN and AR;
+  - an immediate leave after typing;
+  - language switching on Programming;
+  - TypeScript and Python runs, and HTML & CSS preview with its own script output;
+  - C++, Java and C# shown as unavailable;
+  - one editor after four round trips.
+- New `shared-end.mjs`: a planned build with two SATA drives. Connecting both power leads plugs the shared physical end once.
+  One Undo takes back only the second lead's own end, the first stays connected, and reload keeps it.
+
+**Local final candidate, build `3sEp2fifu9FYDKVKXHyLY`** (local production server, real browser input, software GL).
+
+| Script | Result |
+|---|---|
+| four-pages | EN 61/0, AR 61/0 |
+| shared-end | EN 10/0, AR 10/0 |
+| connect-cable | EN 16/0, AR 16/0 |
+| one-click | EN 1440 203/0, AR 1440 203/0, EN 430 200/0 |
+| planner-start | EN 11/0 |
+
+- **Total: 791 passed, 0 failed.**
+- Gates passed: type-check, messages, `git diff --check`, build. Vitest 1167 passed, 21 skipped, in two consecutive full runs.
+- An earlier full Vitest run had one failure. Its name was not captured; it ran while the production checks were loading the machine,
+  and it did not repeat.
+- Six script runs stalled while the machine went into maintenance sleep on battery; clicks timed out after 15–20 minutes per run.
+  - The logs are kept in `harness-failed/` and are not product failures.
+  - All six were rerun with the machine kept awake and passed.
+- Evidence: `docs/handoff/2026-11-29/evidence/build-3sEp2fifu9FYDKVKXHyLY/`.
+
+**Production before these fixes (`891eb23`)**, for comparison:
+- one-click EN/AR 203/0, connect-cable EN/AR 16/0, planner-start 11/0;
+- `docs/handoff/2026-11-29/evidence/production-891eb23/`.
+
 ## Released to production — Four main pages and a calmer dark design, 2026-11-29 (Claude, owner-approved)
 
 The owner approved merging PR #11 and publishing it. **PR #11 was merged** with `--merge --match-head-commit 3830ed7…` into
