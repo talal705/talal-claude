@@ -1,0 +1,7 @@
+FAIL run completed without an exception: TimeoutError: page.waitForSelector: Timeout 25000ms exceeded.
+Call log:
+  - waiting for locator('#planner-title') to be visible
+
+PASS no uncaught page errors
+PASS no missing site files (/_next, /assets)
+2 passed, 1 failed

@@ -4,7 +4,41 @@ Current site brand: **بيئة التدريب الافتراضية (VTE)** in Ar
 **Virtual Training Environment (VTE)** in English. Older references below use the former name.
 The repository and hosting identifiers remain `talal-claude`; saved-data keys are unchanged.
 
-## Welcome page before the app — Claude, 2026-12-01 (branch `feat/intro-page`; awaiting owner approval, not merged)
+## Released to production — Welcome page, 2026-12-01 (Claude, owner-approved)
+
+**Merge and deployment.**
+- The owner approved merging PR #15 and publishing it.
+- PR #15 was merged with `--merge --match-head-commit 1a2f4b0…` into **`main` = `7528c5d8182e883e8648cc674e26b26c300db969`**.
+  - Its tree is identical to the tested head `1a2f4b0`.
+  - The first merge call failed with a GitHub GraphQL error and changed nothing; the identical retry merged.
+- The Vercel status on `7528c5d` was success, deployment `9WJHt2TGgNeBGJqqyVj6n4DXJEGm`. The dashboard was not opened.
+- Login-free proof that production switched: `/home` went from 404 to 200, and `/` serves the welcome page.
+- The Netlify legacy host was not verified.
+
+**Live checks on `https://talal-claude.vercel.app`.** Fresh Playwright contexts, no login, real UI input, desktop 1440.
+
+| Script | EN | AR |
+|---|---|---|
+| welcome | 33/0 | 33/0 |
+| four-pages | 62/0 | 62/0 |
+| connect-cable | 16/0 | 16/0 |
+| shared-end | 10/0 | 10/0 |
+| one-click | 203/0 | — |
+| planner-start | 11/0 | — |
+
+- **Total: 456 passed, 0 failed.**
+- **One harness fault, rerun and passed.** The first `planner-start` run timed out waiting for `/parts` to load, before any check ran.
+  - `/parts` answered 200 in 0.9–2.0 s right after, and the rerun passed.
+  - The failed log is in `harness-failed/`.
+- Live script weights: welcome `/` 799 KiB, Home `/home` 803 KiB, no 3D engine on either.
+- Evidence and full-page welcome screenshots: `docs/handoff/2026-12-01/evidence/production-7528c5d/`.
+
+**Limits.**
+- Desktop only.
+- The AR `one-click` run was not repeated live, because the change does not touch assembly; it passed on the local final build.
+- This record is a documentation-only follow-up.
+
+## Welcome page before the app — Claude, 2026-12-01 (PR #15, merged as `7528c5d`, see above)
 
 The owner asked for an introduction shown every time "/" is opened (decision 26).
 
