@@ -29,7 +29,7 @@ export default function ErrorPage({ error, retry }: { error: Error & { digest?: 
           <button type="button" className="button button-primary" onClick={() => retry()}>
             {t("common.retry")}
           </button>
-          <Link href="/" className="button">
+          <Link href="/home" className="button">
             {t("states.notFound.home")}
           </Link>
         </div>

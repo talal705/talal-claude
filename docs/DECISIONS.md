@@ -57,3 +57,18 @@ These replace earlier, less specific requirements in `docs/BRIEF.md` where they 
 23. **One button installs the selected part completely.** For usability, a learner selects a part and presses "Install selected part" / "ركّب القطعة المختارة": it is turned the right way, placed (memory, M.2, bay and fan places are chosen automatically from the board and case configuration and their recommendations, and may be changed), and its latches, clips and screws are done. It uses the engine's existing transitions in the installing direction only, is checked whole before it is saved, and is saved as one action that one Undo takes back. A missing mandatory prerequisite, an occupied or unsuitable place, or a part in the way (such as a case fan in a radiator's place) leaves the build and save unchanged and is explained; recommendations are shown apart from requirements. No other part is installed or moved and no cable is connected. A liquid cooler installs whole once the board is in the case; its pump block may still be fitted on the bench by the step-by-step controls (decision 15 stays valid for that order). Manual positioning and mechanical substeps are no longer mandatory; the existing detailed controls remain as secondary controls and for removal; no new manual mode is added. This supersedes the requirement in `CLAUDE.md` and code comments that installation needs separate educational clicks; the educational explanations and robot guidance stay.
 24. **The parts and assembly controls sit physically left of the 3D view** on desktop in both Arabic and English, with Arabic content still right-to-left. Phones keep a stacked layout.
 25. **The camera is freer and stays the learner's.** Orbit, vertical angles, pan and zoom; "Focus selected part" / "ركّز على القطعة" and "Reset view" / "إعادة ضبط العرض". Installing, selecting, settings and re-renders never move the camera (decision 14 continues; its "no pan" limit is lifted).
+
+## 2026-12-01 — Welcome page before the app
+
+26. **"/" is a welcome page on every visit; the app's Home is at `/home`.**
+    - **The page.** The owner asked for a standalone introduction shown whenever "/" is opened, also to returning visitors: no popup, no
+      first-visit-only rule, no timer and no automatic skip.
+    - **Entering.** It explains VTE, the PC journey and the programming tools, and has an "Enter Website" / "ادخل الموقع" button near
+      the top that opens Home.
+    - **What moved.**
+      - The four main pages stay; the header's Home link points to `/home`.
+      - The VTE name in the header leads to the welcome page.
+      - Direct section links never pass through it.
+      - Old "/#programming" and "/#pc-builder" links are forwarded from the welcome page.
+    - **What stays.** Saved-data keys and formats are unchanged. The welcome page names only the languages that run in the browser as
+      running; C++, Java and C# are described as not runnable here while the site has no execution service.

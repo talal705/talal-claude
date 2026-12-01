@@ -51,13 +51,13 @@ async function shot(name) { await page.evaluate(() => window.scrollTo(0, 0)); aw
 
 try {
   // ---- Direct entry: each page, its heading and the active navigation link ----
-  for (const [key, route, heading] of [["home", "/", L.learning.name], ["parts", "/parts", P.title], ["assembly", "/pc", P.noBuildTitle], ["programming", "/programming", N.programming]]) {
+  for (const [key, route, heading] of [["home", "/home", L.learning.name], ["parts", "/parts", P.title], ["assembly", "/pc", P.noBuildTitle], ["programming", "/programming", N.programming]]) {
     await page.goto(`${base}${route}`);
     await page.waitForSelector("h1");
     await settle(800);
     check(`${route}: opens directly with its heading`, (await page.locator("h1").first().innerText()).includes(heading), await page.locator("h1").first().innerText());
     check(`${route}: the shared navigation marks ${N[key]} as current`, (await current()) === N[key] && (await nav.getByRole("link").count()) === 4, await current());
-    const title = key === "home" ? C.site.name : `${N[key]} | ${C.site.name}`;
+    const title = `${N[key]} | ${C.site.name}`;
     check(`${route}: the page title is "${title}"`, (await page.title()) === title, await page.title());
     const main = page.locator("main");
     if (route === "/pc") check("/pc with no build: points to Choose Parts and the practice build, no scene", (await main.getByRole("link", { name: P.noBuildChoose, exact: true }).count()) === 1 && (await main.getByRole("link", { name: P.legacyBuild, exact: true }).count()) === 1 && (await page.locator("canvas").count()) === 0);
@@ -65,7 +65,7 @@ try {
   }
 
   // ---- Navigation by the header, Back and Forward ----
-  await page.goto(`${base}/`);
+  await page.goto(`${base}/home`);
   await page.waitForSelector("h1");
   await press(navLink("parts"));
   await press(navLink("assembly"));
@@ -188,7 +188,7 @@ try {
   // An edit made just before leaving, with no pause, is kept.
   await editor.fill('print("typed then left at once")');
   await navLink("home").click();
-  await page.waitForURL((u) => new URL(u).pathname === "/");
+  await page.waitForURL((u) => new URL(u).pathname === "/home");
   await press(navLink("programming"));
   await page.waitForSelector("textarea");
   check("an edit made just before leaving (no pause) is kept", (await editor.inputValue()) === 'print("typed then left at once")');
@@ -270,7 +270,7 @@ try {
   check("…and once back on Choose Parts, the link opens the planned build", path() === "/pc" && (await page.evaluate(() => JSON.parse(localStorage.getItem("ytl_pc_plan_v1")).phase)) === "assemble");
 
   // ---- Script weight per page (fresh context each, decoded bytes) and whether the 3D engine loads ----
-  for (const route of ["/", "/parts", "/programming", "/pc?practice=1"]) {
+  for (const route of ["/", "/home", "/parts", "/programming", "/pc?practice=1"]) {
     const fresh = await browser.newContext({ viewport: { width, height: 1000 } });
     await fresh.addCookies([{ name: "ytl_locale", value: locale, url: base }]);
     const p = await fresh.newPage();

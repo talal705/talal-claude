@@ -37,7 +37,7 @@ describe("hint ladder", () => {
 
   it("a page topic wins over the route fallback, and a new topic restarts the ladder", () => {
     const store = createHintLadderStore();
-    store.getState().setFallbackTopic(topicForPath("/"));
+    store.getState().setFallbackTopic(topicForPath("/home"));
     store.getState().requestNextLevel();
     expect(activeTopic(store.getState())?.id).toBe("shell.home");
     store.getState().setPageTopic(topic);
@@ -187,7 +187,7 @@ describe("level cap and point requests", () => {
 
 describe("route hints", () => {
   it("the homepage has a three-level topic and unknown routes have none", () => {
-    expect(topicForPath("/")?.levels).toHaveLength(3);
+    expect(topicForPath("/home")?.levels).toHaveLength(3);
     expect(topicForPath("/nowhere")).toBeNull();
   });
 });

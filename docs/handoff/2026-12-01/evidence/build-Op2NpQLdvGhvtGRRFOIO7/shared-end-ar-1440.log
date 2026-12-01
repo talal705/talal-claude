@@ -1,0 +1,11 @@
+PASS planner: a build with two SATA drives
+PASS every part installed by one click each
+PASS the first SATA power lead is in the list
+PASS sataPower1: one press connects it as one action
+PASS the second SATA power lead is in the list
+PASS sataPower2: only its own end is plugged (the shared end stays as it was, not doubled)
+PASS …and sataPower1 is still connected
+PASS one Undo takes back only sataPower2's end; sataPower1 stays connected
+PASS reload keeps sataPower1 connected and the history
+PASS no uncaught page errors
+10 passed, 0 failed
