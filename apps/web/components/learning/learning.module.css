@@ -81,4 +81,13 @@
 .pageHead h1 { font-size: clamp(1.8rem, 3.4vw, 2.4rem); font-weight: 650; letter-spacing: -.02em; }
 :global(html[lang=ar]) .pageHead h1 { letter-spacing: 0; }
 .pageHead p { color: var(--text-soft); margin-top: 8px; max-width: 680px; }
+/* The welcome page ("/"): a larger Enter button, path steps with a line of detail, and the how-to-start steps. */
+.enter { min-height: 50px; padding: 12px 30px; font-size: 1rem; }
+.steps li { align-items: start; }
+.steps li > span { flex: none; }
+.steps li > div { display: grid; gap: 2px; }
+.steps small { color: var(--text-muted); font-size: .84rem; line-height: 1.6; }
+.start { display: grid; justify-items: start; gap: 14px; padding: 28px 0 8px; border-top: 1px solid var(--border); }
+.start h2 { font-size: 1.05rem; font-weight: 600; }
+.start .helperNote { margin-top: 0; }
 @media(max-width: 820px) { .paths, .tools ul { grid-template-columns: 1fr; } }

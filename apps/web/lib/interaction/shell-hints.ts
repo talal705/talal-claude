@@ -23,5 +23,5 @@ const HOME: HintTopic = {
 };
 
 export function topicForPath(pathname: string): HintTopic | null {
-  return pathname === "/" ? HOME : null;
+  return pathname === "/home" ? HOME : null;
 }

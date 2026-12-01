@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { TargetLink } from "../TargetLink";
@@ -26,16 +25,11 @@ function resumeTarget(): "plan" | "practice" | null {
   } catch { return null; }
 }
 
-/** Home: what VTE is, its two learning paths, and where to go next. Programming and PC assembly have their own pages. */
+/** Home (/home): what VTE is, its two learning paths, and where to go next. Programming and PC assembly have their own pages. */
 export function LearningHome() {
   const t = useTranslations("learning");
-  const router = useRouter();
   const [resume, setResume] = useState<"plan" | "practice" | null>(null);
-  useEffect(() => {
-    // Links from before the four pages (the programming section of this page) open its page now.
-    if (window.location.hash === "#programming") { router.replace("/programming"); return; }
-    setResume(resumeTarget());
-  }, [router]);
+  useEffect(() => setResume(resumeTarget()), []);
 
   return <div className={styles.home}>
     <section className={styles.hero} id="welcome" aria-labelledby="welcome-title">

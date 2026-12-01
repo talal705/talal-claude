@@ -4,6 +4,99 @@ Current site brand: **بيئة التدريب الافتراضية (VTE)** in Ar
 **Virtual Training Environment (VTE)** in English. Older references below use the former name.
 The repository and hosting identifiers remain `talal-claude`; saved-data keys are unchanged.
 
+## Welcome page before the app — Claude, 2026-12-01 (branch `feat/intro-page`; awaiting owner approval, not merged)
+
+The owner asked for an introduction shown every time "/" is opened (decision 26).
+
+**Routes.**
+
+| Route | Page |
+|---|---|
+| `/` | **Welcome page** (new) |
+| `/home` | Home (it was at `/`) |
+| `/parts` | Choose Parts |
+| `/pc` | PC Assembly |
+| `/programming` | Programming |
+
+- Secondary routes are unchanged: `/network`, `/projects`, `/pc?practice=1`, `/pc?advanced=1`.
+
+**Behaviour.**
+- **The page.** "/" is a normal page on every visit, also with saved work: no popup, no timer, no skip.
+- **Entering.**
+  - "Enter Website" / "ادخل الموقع" sits near the top; it is visible without scrolling in a window only 700 px tall.
+  - A second Enter button follows the explanation; both open `/home`.
+- **The header.**
+  - Its Home link now points to `/home`.
+  - The VTE name leads to the welcome page, where no header page is marked current.
+- **Direct links and old links.**
+  - Direct section links never pass through the welcome page.
+  - The not-found and error pages' "Back to the home page" open `/home`.
+  - Old `/#programming` and `/#pc-builder` links are forwarded by the welcome page.
+- **Language** uses the existing cookie, so a switch on the welcome page carries into Home.
+- **Saved work.** Keys and formats are unchanged.
+- **Help hints.** The robot's Home hints now follow Home to `/home`.
+
+**Content (EN/AR).** The page covers:
+- what VTE is and that it is for beginners;
+- the PC journey (Choose compatible parts → Assemble the PC → Connect cables and test, each with one line of explanation);
+- the programming tools:
+  - HTML & CSS, JavaScript, TypeScript and Python run in the browser;
+  - four example levels, Guide me / On my own;
+  - local drafts and the helper;
+- how to start.
+
+C++, Java and C# are described as not runnable here whenever the server has no execution service. The page reads the same setting
+as the Programming page.
+
+**Files.**
+- `app/page.tsx` renders `IntroPage`, a server component that loads no lab.
+- `app/home/page.tsx` renders the existing `LearningHome`, with its old `#programming` forward moved to `OldAnchorForward`.
+- Also changed: `NavLinks.tsx`, `not-found.tsx`, `error.tsx`, `shell-hints.ts` (and its test), a few intro styles in
+  `learning.module.css`, and `learning.welcome` in both `labs.json` files.
+- In Arabic, "C++" and "C#" are wrapped in left-to-right isolates so they read correctly.
+
+**Local verification, final build `Op2NpQLdvGhvtGRRFOIO7`** (local production server, real browser input, software GL, desktop).
+- Gates passed: type-check, messages, `git diff --check`, build. Vitest: 90 files, 1167 passed, 21 skipped.
+
+| Script | Result |
+|---|---|
+| `welcome.mjs` (new) | EN 33/0, AR 33/0 |
+| `four-pages.mjs` (Home checks now at `/home`) | EN 62/0, AR 62/0 |
+| shared-end | EN 10/0, AR 10/0 |
+| connect-cable | EN 16/0, AR 16/0 |
+| one-click | EN 1440 203/0, AR 1440 203/0, EN 430 200/0 |
+| planner-start | EN 11/0 |
+
+- **Total: 859 passed, 0 failed.**
+- `welcome.mjs` covers:
+  - the page's content, title, language and direction;
+  - Enter visible at 1000 and 700 px;
+  - no canvas or editor, and no redirect after 3 s;
+  - Enter → `/home`, Back, Forward, refresh, and the header name link;
+  - a returning visitor with a planned build, an installed part and a draft still getting the page, and Home's Continue
+    assembly;
+  - storage unchanged by the welcome page and Home;
+  - language switched on the welcome page kept into Home;
+  - direct `/parts`, `/pc`, `/programming`, `/pc?practice=1`, `/network` and `/projects`;
+  - the old anchors and the not-found home link;
+  - build, progress, Undo groups and draft intact after every section;
+  - no 3D engine, no page errors and no missing files.
+- Script weight (fresh context):
+  - Welcome `/`: 799 KiB
+  - Home `/home`: 803 KiB
+  - `/parts`: 1041 KiB
+  - `/programming`: 897 KiB
+  - `/pc?practice=1`: 2496 KiB
+- Two harness faults in the first `welcome.mjs` draft were fixed before the final build:
+  - the header was found by its English name after switching to Arabic;
+  - a whole-storage comparison counted the "last screen" record the sections write.
+- Evidence: `docs/handoff/2026-12-01/evidence/build-Op2NpQLdvGhvtGRRFOIO7/`. Full-page welcome screenshots: `welcome-full-*`.
+
+**Limits.**
+- Desktop only.
+- The protected Vercel and Netlify PR previews are not opened by Claude.
+- Not merged or published: this needs the owner's approval.
+
 ## Released to production — final review fixes, 2026-11-30 (Claude, owner-approved)
 
 **Merge and deployment.**

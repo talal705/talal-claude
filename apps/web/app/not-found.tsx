@@ -8,7 +8,7 @@ export default function NotFound() {
       <div className="state-panel state-panel-block">
         <h1 className="page-heading">{t("heading")}</h1>
         <p className="page-lead">{t("body")}</p>
-        <Link href="/" className="button">
+        <Link href="/home" className="button">
           {t("home")}
         </Link>
       </div>

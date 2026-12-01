@@ -1,0 +1,35 @@
+PASS /: the welcome page, with the VTE name as its heading
+PASS /: title is the site name, page language and direction match
+PASS /: explains both paths, the PC journey and how to start
+PASS /: names only the languages that run in the browser as running; the runner languages are described as not runnable here
+PASS /: Enter Website is visible without scrolling (1000 px tall window)
+PASS /: …and in a 700 px tall window
+PASS /: no page of the header is marked current
+PASS /: no 3D scene and no code editor
+PASS /: stays on the welcome page (no timer or redirect)
+PASS Enter Website opens Home at /home, marked current in the header
+PASS Back returns to the welcome page
+PASS Forward returns to Home
+PASS refreshing Home stays on Home
+PASS the VTE name in the header leads to the welcome page
+PASS saved work exists: a planned build with an installed part and a programming draft
+PASS a returning visitor with saved work still gets the welcome page at /
+PASS …Enter Website then offers to continue the saved assembly
+PASS …and the welcome page and Home changed nothing that was saved
+PASS switching language on the welcome page keeps it, in the other language
+PASS …and Home opens in that language
+PASS /parts opens directly, without the welcome page
+PASS /pc opens directly, without the welcome page
+PASS /programming opens directly, without the welcome page
+PASS /pc?practice=1 opens directly, without the welcome page
+PASS /network opens directly, without the welcome page
+PASS /projects opens directly, without the welcome page
+PASS an old /#programming link opens Programming
+PASS an old /#pc-builder link opens Home at its learning paths
+PASS the not-found page's home link opens Home
+PASS after visiting every section directly, the build, its progress and Undo groups, and the draft are unchanged
+MEASURE /: 799 KiB of scripts, 3D engine loaded: false
+PASS / does not load the 3D engine
+PASS no uncaught page errors
+PASS no missing site files (/_next, /assets, /runtime)
+33 passed, 0 failed
