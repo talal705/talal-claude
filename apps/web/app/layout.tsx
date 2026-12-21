@@ -25,7 +25,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const locale = (await getLocale()) as Locale;
   const t = await getTranslations("common");
   return (
-    <html lang={locale} dir={directionOf(locale)} className={`${inter.variable} ${plexArabic.variable}`}>
+    <html lang={locale} dir={directionOf(locale)} data-theme="light" className={`${inter.variable} ${plexArabic.variable}`}>
       <body>
         <NextIntlClientProvider>
           <a href="#main" className="skip-link">

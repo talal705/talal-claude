@@ -179,8 +179,9 @@ function Snapshots({ onClose, announce }: { onClose: () => void; announce: (text
 
 /** Named snapshots of the open project: take one, list them, go back to one. */
 export function SnapshotsDialog({ open, onClose, announce }: { open: boolean; onClose: () => void; announce: (text: string) => void }) {
+  const tc = useTranslations("common");
   return (
-    <Modal open={open} onClose={onClose} labelledBy="snapshots-heading">
+    <Modal open={open} onClose={onClose} labelledBy="snapshots-heading" closeLabel={tc("close")}>
       <Snapshots onClose={onClose} announce={announce} />
     </Modal>
   );

@@ -11,6 +11,7 @@ export function Modal({
   onClose,
   labelledBy,
   describedBy,
+  closeLabel = "Close",
   locked = false,
   children,
 }: {
@@ -18,6 +19,7 @@ export function Modal({
   onClose: () => void;
   labelledBy: string;
   describedBy?: string;
+  closeLabel?: string;
   /** True while an action is running: Escape does not close the dialog. */
   locked?: boolean;
   children: ReactNode;
@@ -42,7 +44,14 @@ export function Modal({
         if (locked) event.preventDefault();
       }}
     >
-      {open && children}
+      {open && (
+        <>
+          <button type="button" className="dialog-close" aria-label={closeLabel} title={closeLabel} onClick={onClose}>
+            ×
+          </button>
+          {children}
+        </>
+      )}
     </dialog>
   );
 }

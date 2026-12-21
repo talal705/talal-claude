@@ -1790,6 +1790,7 @@ export function SimplePcLab({ embedded = false, aiConfigured = false, onEditBuil
                 {!confirmRestart ? <button type="button" onClick={() => setConfirmRestart(true)} disabled={!ready}>{t("reset")}</button> : null}
               </div>
               {confirmRestart && <div className={styles.confirm} role="alertdialog" aria-label={t("restartAsk")}>
+                <button type="button" className={styles.confirmClose} aria-label={t("cancel")} title={t("cancel")} onClick={() => setConfirmRestart(false)}>×</button>
                 <p>{t("restartAsk")}</p>
                 <div><button type="button" onClick={restart}>{t("restartYes")}</button><button type="button" onClick={() => setConfirmRestart(false)}>{t("restartNo")}</button></div>
               </div>}
@@ -1883,7 +1884,7 @@ export function SimplePcLab({ embedded = false, aiConfigured = false, onEditBuil
             <section className={styles.stepHelp} role="dialog" aria-modal="true" aria-labelledby="step-help-title">
               <div className={styles.stepHelpHead}>
                 <h2 id="step-help-title">{t("stepHelp.title")}</h2>
-                <button type="button" className={styles.closeup} onClick={() => setHelpOpen(false)}>{t("stepHelp.close")}</button>
+                <button type="button" className={styles.closeup} aria-label={t("stepHelp.close")} title={t("stepHelp.close")} onClick={() => setHelpOpen(false)}>×</button>
               </div>
               <p className={styles.stepHelpIntro}>{t("stepHelp.intro")}</p>
               {message.aiText && <p className={styles.stepHelpLine}>{message.aiText}</p>}

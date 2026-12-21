@@ -101,7 +101,9 @@
 .steps button { flex:1; min-height:38px; border:1px solid var(--border); border-radius:9px; color:var(--text-soft); font-size:12px; cursor:pointer; }
 .steps button:hover:not(:disabled) { color:#fff; border-color:var(--accent); }
 .steps button:disabled { opacity:.45; cursor:default; }
-.confirm { margin-block-start:10px; padding:10px; border:1px solid #6b4e1f; border-radius:10px; background:#1d160b; font-size:12px; color:#f5e6c8; }
+.confirm { position:relative; margin-block-start:10px; padding:28px 10px 10px; border:1px solid #6b4e1f; border-radius:10px; background:#1d160b; font-size:12px; color:#f5e6c8; }
+.confirmClose { position:absolute; inset-block-start:5px; inset-inline-end:6px; width:26px; height:26px; padding:0; border:1px solid #6b4e1f; border-radius:999px; background:transparent; color:#f5e6c8; font-size:20px; line-height:1; cursor:pointer; }
+.confirmClose:focus-visible { outline:2px solid var(--accent-strong); outline-offset:2px; }
 .confirm div { display:flex; gap:8px; margin-block-start:8px; }
 .confirm button { flex:1; min-height:36px; border-radius:8px; border:1px solid #6b4e1f; color:#fff; cursor:pointer; font-size:12px; }
 .confirm button:first-child { background:#7c2d12; }
@@ -187,7 +189,8 @@
 .holdRow button:focus-visible { outline:2px solid var(--accent-strong); outline-offset:1px; }
 .alignState { font-size:12.5px; color:#f5e6c8; }
 .handsHead { display:flex; align-items:center; justify-content:space-between; gap:8px; }
-.closeup { min-height:32px; padding:4px 10px; border:1px solid var(--accent); border-radius:8px; color:#dff6fb; font-size:12px; cursor:pointer; }
+.closeup { width:34px; height:34px; padding:0; border:1px solid var(--accent); border-radius:999px; color:var(--text); background:transparent; font-size:24px; line-height:1; cursor:pointer; }
+.closeup:focus-visible { outline:2px solid var(--accent-strong); outline-offset:2px; }
 
 /* The parts and the selected part's card form a sidebar physically LEFT of the 3D view in both languages (owner
    decision, 2026-11-28): only the two columns are placed by area, so Arabic content inside stays right-to-left.

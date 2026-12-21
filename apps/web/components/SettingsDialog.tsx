@@ -46,6 +46,9 @@ export function SettingsDialog() {
       </button>
 
       <dialog ref={dialogRef} className="dialog" aria-labelledby="settings-heading">
+        <button type="button" className="dialog-close" aria-label={t("common.close")} title={t("common.close")} onClick={() => dialogRef.current?.close()}>
+          ×
+        </button>
         <h2 id="settings-heading" className="section-heading">
           {t("settings.title")}
         </h2>
