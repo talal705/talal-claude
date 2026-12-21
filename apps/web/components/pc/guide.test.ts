@@ -20,7 +20,7 @@ function built(parts: readonly SimplePartKey[], wire = false) {
 describe("the guide robot's focus", () => {
   it("stays parked until the learner picks something up or asks", () => {
     expect(guideFocus(createSimpleBuild(), null, false, false)).toBeNull();
-    expect(guideFocus(createSimpleBuild(), null, false, true)).toEqual({ targets: [{ kind: "part", instanceId: "cpu-3" }], reason: "next", subject: { part: "cpu" } });
+    expect(guideFocus(createSimpleBuild(), null, false, true)).toEqual({ targets: [{ kind: "part", instanceId: "motherboard-2" }], reason: "next", subject: { part: "motherboard" } });
   });
 
   it("points at the place of the part in hand, from the simulation's own target", () => {
@@ -38,8 +38,8 @@ describe("the guide robot's focus", () => {
   });
 
   it("shows the earlier step first when a part or lead is picked too early", () => {
-    expect(guideFocus(createSimpleBuild(), { kind: "part", key: "motherboard" }, false, false)).toMatchObject({ reason: "prerequisite", targets: [{ kind: "part", instanceId: "cpu-3" }] });
-    expect(guideFocus(createSimpleBuild(), { kind: "part", key: "gpu" }, false, false)).toMatchObject({ reason: "prerequisite", targets: [{ kind: "part", instanceId: "cpu-3" }] });
+    expect(guideFocus(createSimpleBuild(), { kind: "part", key: "motherboard" }, false, false)).toMatchObject({ reason: "place", targets: [{ kind: "mount", hostInstanceId: "case-1", placeId: "motherboard-tray" }] });
+    expect(guideFocus(createSimpleBuild(), { kind: "part", key: "gpu" }, false, false)).toMatchObject({ reason: "prerequisite", targets: [{ kind: "part", instanceId: "motherboard-2" }] });
     // The liquid cooler's pump block goes on the bench (owner decision 15): only its CPU is a prerequisite, not the case.
     expect(guideFocus(built(["cpu2", "ram", "ram2", "storage"]), { kind: "part", key: "aio" }, false, false)?.reason).not.toBe("prerequisite");
     expect(guideFocus(createSimpleBuild(), { kind: "part", key: "aio" }, false, false)).toMatchObject({ reason: "prerequisite", targets: [{ kind: "part", instanceId: "cpu-3" }] });

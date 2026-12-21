@@ -76,17 +76,17 @@ describe("the single-PC page", () => {
     }
   });
 
-  it("prepares the board outside the case and keeps its parts attached when it moves", () => {
+  it("fits the board in the case first, then keeps its installed parts attached", () => {
     let state = createSimpleBuild();
-    expect(installSimplePart(state, "motherboard")).toMatchObject({ ok: false, reason: "prepareBoard" });
+    const boardFirst = installSimplePart(state, "motherboard");
+    expect(boardFirst.ok).toBe(true);
+    if (boardFirst.ok) state = boardFirst.state;
     expect(installSimplePart(state, "cooler")).toMatchObject({ ok: false, reason: "cpuFirst" });
     for (const key of ["cpu", "ram", "storage", "cooler"] as const) {
       const result = installSimplePart(state, key);
       expect(result.ok).toBe(true);
       if (result.ok) state = result.state;
     }
-    // One stick is not enough: the board waits for the second.
-    expect(installSimplePart(state, "motherboard")).toMatchObject({ ok: false, reason: "prepareBoard" });
     const second = installSimplePart(state, "ram2");
     if (!second.ok) throw new Error(second.reason);
     state = second.state;
@@ -95,12 +95,7 @@ describe("the single-PC page", () => {
     if (wire.ok) state = wire.state;
     const children = state.parts.filter((p) => p.attachments.some((a) => a.target.hostInstanceId === "motherboard-2"));
     expect(children).toHaveLength(5);
-    const board = installSimplePart(state, "motherboard");
-    expect(board.ok).toBe(true);
-    if (board.ok) {
-      expect(board.state.parts.filter((p) => children.some((c) => c.instanceId === p.instanceId))).toEqual(children);
-      expect(simpleCableConnected(board.state, "cpuFan")).toBe(true);
-    }
+    expect(simpleCableConnected(state, "cpuFan")).toBe(true);
   });
 
   it("does not auto-wire a fully fitted build", () => {
@@ -198,7 +193,7 @@ describe("undo and saved progress", () => {
 
   it("rejects invalid, duplicate and impossible saved parts, wires or histories", () => {
     for (const value of [
-      { version: 1, placed: ["motherboard"], powered: false },
+      { version: 1, placed: ["motherboard", "motherboard"], powered: false },
       { version: 1, placed: ["cpu", "cpu"], powered: false },
       { version: 1, placed: ["cpu"], powered: true },
       { version: 1, placed: ["other"], powered: false },

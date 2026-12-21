@@ -36,8 +36,8 @@ describe("the build companion", () => {
       expectSpoken(result);
       return result;
     };
-    expect(say({ type: "start" }).lines[1].key).toBe("next.cpu");
-    const order: SimplePartKey[] = ["cpu", "ram", "ram2", "storage", "cooler", "motherboard", "gpu", "psu"];
+    expect(say({ type: "start" }).lines[1].key).toBe("next.motherboard");
+    const order: SimplePartKey[] = ["motherboard", "cpu", "ram", "ram2", "cooler", "storage", "gpu", "psu"];
     for (const key of order) {
       expect(nextAction(state, false)).toEqual({ kind: "part", key: key === "ram2" ? "ram2" : key });
       expect(say({ type: "select", selection: { kind: "part", key } }, { kind: "part", key }).mood).toBe("point");
@@ -66,6 +66,9 @@ describe("the build companion", () => {
 
   it("names no default slot for a module in hand, and counts the sticks that are in", () => {
     let state = createSimpleBuild();
+    const board = installSimplePart(state, "motherboard");
+    if (!board.ok) throw new Error(board.reason);
+    state = board.state;
     const first = installSimplePart(state, "ram2");
     if (!first.ok) throw new Error(first.reason);
     state = first.state;
@@ -75,7 +78,7 @@ describe("the build companion", () => {
     const help = companionSay({ type: "ask", intent: "help" }, state, false, { kind: "part", key: "ram" });
     expect(help.lines[0]).toEqual({ key: "help.ram", values: { rec: "DIMM_A2 + DIMM_B2" } });
     expect(companionSay({ type: "installed", key: "ram2" }, state, false, null).lines[0].key).toBe("installed.ramFirst");
-    // The CPU still comes first; once it is in, the next step is the remaining stick.
+    // The CPU comes next; once it is in, the next step is the remaining stick.
     expect(companionSay({ type: "start" }, state, false, null).lines[1].key).toBe("next.cpu");
     const cpu = installSimplePart(state, "cpu");
     if (!cpu.ok) throw new Error(cpu.reason);
@@ -87,9 +90,7 @@ describe("the build companion", () => {
     const state = createSimpleBuild();
     const board = companionSay({ type: "select", selection: { kind: "part", key: "motherboard" } }, state, false, null);
     expectSpoken(board);
-    expect(board.mood).toBe("concerned");
-    // The air cooler may also go on in the case now (the liquid cooler must), so the board waits for the CPU, RAM and storage only.
-    expect(board.lines[0]).toEqual({ key: "blocked.prepareBoard", values: { parts: { parts: ["cpu", "ram", "ram2", "storage"] } } });
+    expect(board.mood).toBe("point");
     const cooler = companionSay({ type: "select", selection: { kind: "part", key: "cooler" } }, state, false, null);
     expect(cooler.lines[0].key).toBe("blocked.cpuFirst");
     const lead = companionSay({ type: "select", selection: { kind: "cable", key: "gpuPower" } }, state, false, null);
@@ -109,7 +110,7 @@ describe("the build companion", () => {
   });
 
   it("follows undo and restart back to the right next step", () => {
-    let snapshot = withPart(withPart(emptySimpleSnapshot(), "cpu"), "ram");
+    let snapshot = withPart(withPart(withPart(emptySimpleSnapshot(), "motherboard"), "cpu"), "ram");
     snapshot = undoSimpleStep(snapshot)!;
     const state = simpleBuildFromSnapshot(snapshot);
     const undo = companionSay({ type: "undo", step: "part:ram" }, state, false, null);
@@ -117,7 +118,7 @@ describe("the build companion", () => {
     expect(undo.lines.at(-1)!.key).toBe("next.ram");
     const restart = companionSay({ type: "restart" }, createSimpleBuild(), false, null);
     expectSpoken(restart);
-    expect(restart.lines.at(-1)!.key).toBe("next.cpu");
+    expect(restart.lines.at(-1)!.key).toBe("next.motherboard");
   });
 
   it("does not celebrate a boot with case fans still loose, and asks to turn it off first", () => {
@@ -163,7 +164,7 @@ describe("the build companion", () => {
     const context = buildContext(step.state, false, { kind: "part", key: "cpu" });
     expect(context).toContain("ram2 (dimm-a2)");
     expect(context).toContain("In hand: part cpu");
-    expect(context).toContain("Next step: part cpu");
+    expect(context).toContain("Next step: part motherboard");
   });
 
   it("guides the Core i9 build: board into the case, then the liquid cooler, its two leads, and a spinning finish", () => {
@@ -179,8 +180,9 @@ describe("the build companion", () => {
       state = step.state;
       say({ type: "installed", key });
     };
+    fit("motherboard");
     fit("cpu2");
-    for (const key of ["ram", "ram2", "storage", "motherboard", "aio", "gpu", "psu"] as const) {
+    for (const key of ["ram", "ram2", "aio", "storage", "gpu", "psu"] as const) {
       expect(nextAction(state, false)).toEqual({ kind: "part", key });
       fit(key);
     }
@@ -200,7 +202,7 @@ describe("the build companion", () => {
 
   it("explains the liquid-cooling rule when the Core i9 is tried on the air cooler, and how to swap", () => {
     let state = createSimpleBuild();
-    for (const key of ["cpu2", "ram", "ram2", "storage", "cooler", "motherboard", "gpu", "psu"] as const) {
+    for (const key of ["motherboard", "cpu2", "ram", "ram2", "cooler", "storage", "gpu", "psu"] as const) {
       const step = installSimplePart(state, key);
       if (!step.ok) throw new Error(step.reason);
       state = step.state;
@@ -278,13 +280,15 @@ describe("the welcome back after a reload", () => {
     s = must(setSimpleMechanism(s, "dimm-b1-latch", "open"));
     s = must(lowerSimpleRam(s, "ram", { rotationDeg: 0, offsetMm: b1 }));
     expect(resume(s, null).lines.slice(1)).toEqual([{ key: "hands.ramResting", values: { slot: "DIMM_B1" } }]);
-    // Pressed home: installed; the next step comes from the build (the CPU is still out).
+    // Pressed home: installed; the next step comes from the build (the board is still out).
     s = must(reseatSimplePart(s, "ram"));
-    expect(keys(resume(s, null))).toEqual(["welcomeBack", "next.cpu"]);
+    expect(keys(resume(s, null))).toEqual(["welcomeBack", "next.motherboard"]);
   });
 
   it("nothing in hand: the next step from the build's progress", () => {
     let s = createSimpleBuild();
+    expect(keys(resume(s, null))).toEqual(["welcomeBack", "next.motherboard"]);
+    s = must(installSimplePart(s, "motherboard"));
     expect(keys(resume(s, null))).toEqual(["welcomeBack", "next.cpu"]);
     s = must(installSimplePart(s, "cpu"));
     expect(keys(resume(s, null))).toEqual(["welcomeBack", "next.ram"]);
@@ -306,7 +310,7 @@ describe("the welcome back after a reload", () => {
 
   it("a saved hand that no longer matches the build (part already in) is not spoken about", () => {
     const s = must(installSimplePart(createSimpleBuild(), "cpu"));
-    expect(keys(resume(s, { key: "cpu", rotationDeg: 0, offsetMm: [0, 0] }))).toEqual(["welcomeBack", "next.ram"]);
+    expect(keys(resume(s, { key: "cpu", rotationDeg: 0, offsetMm: [0, 0] }))).toEqual(["welcomeBack", "next.motherboard"]);
   });
 });
 
