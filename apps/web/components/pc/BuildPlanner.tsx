@@ -60,6 +60,7 @@ export function BuildPlanner({ build, onChange, onStart, hasProgress, onContinue
   const [explain, setExplain] = useState<string | null>(null);
   const [highlight, setHighlight] = useState<pc.PlanSlot[]>([]);
   const [said, setSaid] = useState<string | null>(null);
+  const [showAlternatives, setShowAlternatives] = useState<Partial<Record<PlannerCategory, boolean>>>({});
   const report = useMemo(() => checkBuildPlan(build.parts), [build.parts]);
   const plan = build.parts;
   const set = (parts: pc.BuildPlan) => { onChange({ ...build, parts }); setFilter(null); setExplain(null); setHighlight([]); };
@@ -82,7 +83,13 @@ export function BuildPlanner({ build, onChange, onStart, hasProgress, onContinue
     setSaid(t("suggested"));
   }
 
-  const list = (filter ?? PLANNER_IDS[category]).map((id) => plannerEntry(id)).filter((e): e is CatalogEntry => !!e);
+  const chosen = chosenIds(plan, category);
+  const showingFilter = filter !== null;
+  const hideAlternatives = !showingFilter && chosen.length > 0 && !showAlternatives[category];
+  const list = (filter ?? PLANNER_IDS[category])
+    .filter((id) => !hideAlternatives || chosen.includes(id))
+    .map((id) => plannerEntry(id))
+    .filter((e): e is CatalogEntry => !!e);
 
   return (
     <section className={styles.planner} aria-labelledby="planner-title">
@@ -124,6 +131,9 @@ export function BuildPlanner({ build, onChange, onStart, hasProgress, onContinue
               <button key={c} type="button" role="tab" aria-selected={category === c} data-highlight={highlight.includes(slotOfCategory[c]) || undefined} onClick={() => { setCategory(c); setFilter(null); }}>{catName(c)}</button>
             ))}
           </div>
+          {!showingFilter && chosen.length > 0 && <button type="button" className={styles.alternativesToggle} onClick={() => setShowAlternatives((current) => ({ ...current, [category]: !current[category] }))}>
+            {showAlternatives[category] ? t("hideOtherParts") : t("showOtherParts")}
+          </button>}
           {filter && <p className={styles.filterNote}>{filter.length ? t("alternativesFor", { category: catName(category) }) : t("noAlternatives")} <button type="button" onClick={() => setFilter(null)}>✕</button></p>}
           {category === "motherboard" && <p className={styles.small}>{t("tierNote")}</p>}
           <div id="planner-catalog" tabIndex={-1} className={styles.cards} role="tabpanel" aria-label={catName(category)}>
@@ -192,7 +202,7 @@ export function BuildPlanner({ build, onChange, onStart, hasProgress, onContinue
             <p>{top ? findingText(top) : said ?? (report.ready ? t("noFindings") : t("startBlocked"))}</p>
           </div>
           {top && <div className={styles.findingActions}>
-            <button type="button" onClick={() => { const c = categoryOfSlot(top.slots[0]!); setCategory(c); setFilter(compatibleOptions(plan, c)); }}>{t("showAlternatives")}</button>
+            <button type="button" onClick={() => { const c = categoryOfSlot(top.slots[0]!); setCategory(c); setShowAlternatives((current) => ({ ...current, [c]: true })); setFilter(compatibleOptions(plan, c)); }}>{t("showAlternatives")}</button>
             <button type="button" onClick={() => setExplain(explainTopic(top.code))}>{t("explainDifference")}</button>
             <button type="button" onClick={() => setHighlight(top.slots)}>{t("reviewParts")}</button>
           </div>}

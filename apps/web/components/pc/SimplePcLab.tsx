@@ -130,6 +130,7 @@ export function SimplePcLab({ embedded = false, aiConfigured = false, onEditBuil
   const [webgl, setWebgl] = useState<boolean | null>(null);
   const [selection, setSelection] = useState<Selection>(null);
   const [optionsChoice, setOptionsChoice] = useState<{ key: string; open: boolean } | null>(null);
+  const [helpOpen, setHelpOpen] = useState(false);
   const [tab, setTab] = useState<"parts" | "cables">("parts");
   const [verdict, setVerdict] = useState<"success" | "failure" | null>(null);
   /** The lab rule behind the last failed start, if one was: shown with its fix. */
@@ -1835,6 +1836,7 @@ export function SimplePcLab({ embedded = false, aiConfigured = false, onEditBuil
           <div className={styles.viewControls} role="group" aria-label={t("camera")}>
             <button type="button" onClick={focusSelected} disabled={!selectedPart}>{t("action.focus")}</button>
             <button type="button" onClick={() => moveCamera("fit")}>{t("action.resetView")}</button>
+            <button type="button" onClick={() => setHelpOpen(true)} aria-haspopup="dialog">{t("stepHelp.open")}</button>
             <button type="button" aria-label={t("zoomIn")} onClick={() => moveCamera("in")}>+</button>
             <button type="button" aria-label={t("zoomOut")} onClick={() => moveCamera("out")}>−</button>
           </div>
@@ -1877,6 +1879,19 @@ export function SimplePcLab({ embedded = false, aiConfigured = false, onEditBuil
           </div>
           </div>
           <p className={styles.cameraHint}>{t("cameraHint")}</p>
+          {helpOpen && <div className={styles.stepHelpBackdrop} role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setHelpOpen(false); }}>
+            <section className={styles.stepHelp} role="dialog" aria-modal="true" aria-labelledby="step-help-title">
+              <div className={styles.stepHelpHead}>
+                <h2 id="step-help-title">{t("stepHelp.title")}</h2>
+                <button type="button" className={styles.closeup} onClick={() => setHelpOpen(false)}>{t("stepHelp.close")}</button>
+              </div>
+              <p className={styles.stepHelpIntro}>{t("stepHelp.intro")}</p>
+              {message.aiText && <p className={styles.stepHelpLine}>{message.aiText}</p>}
+              {!message.aiText && message.say.lines.length > 0
+                ? message.say.lines.map((line, index) => <p key={`${line.key}-${index}`} className={styles.stepHelpLine}>{lineWords(line)}</p>)
+                : !message.aiText && <p className={styles.stepHelpLine}>{t("stepHelp.empty")}</p>}
+            </section>
+          </div>}
         </div>
       </div>
     </section>

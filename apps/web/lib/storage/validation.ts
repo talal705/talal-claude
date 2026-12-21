@@ -8,6 +8,7 @@ import {
   type LabMode,
   type LabType,
   type Preferences,
+  type ThemePreference,
   type ProjectRecord,
   type ProjectSnapshot,
   type UpdateProjectInput,
@@ -18,6 +19,7 @@ export const LAB_MODES: readonly LabMode[] = ["learn", "free", "test"];
 export const AVATAR_STYLES: readonly AvatarStyle[] = ["none", "boy", "man", "girl", "woman"];
 export const REDUCED_MOTION_VALUES: readonly Preferences["reducedMotion"][] = ["system", "on", "off"];
 export const ROBOT_FRAME_RATES: readonly Preferences["robotFrameRate"][] = [60, 30];
+export const THEME_VALUES: readonly ThemePreference[] = ["dark", "light"];
 
 /** Same limits as the CHECK constraints in db/migrations/0001_initial.sql. */
 export const TITLE_MAX_LENGTH = 200;
@@ -197,6 +199,7 @@ const PREFERENCE_CHECKS: { [K in keyof Omit<Preferences, "version">]: (value: un
   robotVisible: (value) => typeof value === "boolean",
   robotFrameRate: (value) => isOneOf(ROBOT_FRAME_RATES, value),
   skipWorkstation: (value) => typeof value === "boolean",
+  theme: (value) => isOneOf(THEME_VALUES, value),
 };
 
 const PREFERENCE_KEYS = Object.keys(PREFERENCE_CHECKS) as (keyof typeof PREFERENCE_CHECKS)[];

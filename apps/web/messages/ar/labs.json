@@ -1577,6 +1577,8 @@
         "less_suitable": "يشتغل، بس أقل ملاءمة"
       },
       "showAlternatives": "اعرض البدائل المتوافقة",
+      "showOtherParts": "أظهر القطع الأخرى",
+      "hideOtherParts": "أخفِ القطع الأخرى",
       "explainDifference": "اشرح الفرق",
       "reviewParts": "راجع القطع المتعارضة",
       "alternativesFor": "خيارات {category} المتوافقة",

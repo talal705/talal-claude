@@ -366,13 +366,12 @@ describe("preferences store", () => {
     });
     const saved = await before.preferences.save({ avatar: "girl", soundEnabled: true, robotFrameRate: 30 });
     expect(saved).toEqual({
-      version: 1,
+      ...DEFAULT_PREFERENCES,
       reducedMotion: "on",
       soundEnabled: true,
       avatar: "girl",
       robotVisible: false,
       robotFrameRate: 30,
-      skipWorkstation: false,
     });
     await before.db.close();
 

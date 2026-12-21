@@ -1577,6 +1577,8 @@
         "less_suitable": "Works, less suitable"
       },
       "showAlternatives": "Show compatible options",
+      "showOtherParts": "Show other parts",
+      "hideOtherParts": "Hide other parts",
       "explainDifference": "Explain the difference",
       "reviewParts": "Review the parts",
       "alternativesFor": "Compatible {category} options",

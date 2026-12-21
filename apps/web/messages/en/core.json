@@ -12,6 +12,8 @@
     "networks": "Explore Networks",
     "myProjects": "My Projects",
     "settings": "Settings",
+    "themeLight": "Switch to light theme",
+    "themeDark": "Switch to dark theme",
     "language": "العربية",
     "primary": "Main navigation"
   },

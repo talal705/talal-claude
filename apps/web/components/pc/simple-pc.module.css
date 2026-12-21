@@ -12,6 +12,12 @@
 .viewControls button:disabled { opacity:.5; cursor:default; }
 .viewControls button { min-width:38px; min-height:38px; padding:6px 12px; border:1px solid #ffffff20; border-radius:10px; background:#10141de6; color:#e8edf5; cursor:pointer; font-size:14px; }
 .viewControls button:hover { border-color:var(--accent); }
+.stepHelpBackdrop { position:fixed; inset:0; z-index:20; display:grid; place-items:center; padding:18px; background:rgba(2,6,12,.64); }
+.stepHelp { width:min(520px,100%); max-height:min(80svh,620px); overflow:auto; padding:18px; border:1px solid var(--border-strong); border-radius:16px; background:var(--surface); color:var(--text); box-shadow:0 20px 60px #0008; }
+.stepHelpHead { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.stepHelp h2 { font-size:18px; font-weight:650; }
+.stepHelpIntro { margin-block:10px 14px; color:var(--text-soft); font-size:13px; line-height:1.7; }
+.stepHelpLine { padding:9px 10px; border-inline-start:3px solid var(--accent); border-radius:5px; background:var(--surface-raised); color:var(--text); font-size:13.5px; line-height:1.75; }
 .cameraHint { text-align:center; color:var(--text-muted); font-size:12px; padding:10px 12px 12px; }
 .controls { display:grid; gap:14px; }
 .parts { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
@@ -48,6 +54,20 @@
 .fallback { display:grid; place-items:center; height:100%; padding:24px; color:var(--text-muted); text-align:center; }
 @media(max-width:800px) { .workspace { gap:14px; } .canvas { height:clamp(300px,48svh,500px); } .parts { grid-template-columns:repeat(4,minmax(0,1fr)); } .part { min-height:80px; font-size:12px; padding:8px 5px; } .controls { gap:12px; } .heading { margin-block-end:16px; } .heading p { max-width:28ch; font-size:13px; } }
 @media(prefers-reduced-motion:reduce) { .part { transition:none; } }
+
+:global(html[data-theme="light"]) .viewer { border-color:var(--border); background:radial-gradient(ellipse at 50% 30%,#ffffff,#e8eef5 75%); }
+:global(html[data-theme="light"]) .viewControls button { border-color:var(--border); background:var(--surface); color:var(--text); }
+:global(html[data-theme="light"]) .part,
+:global(html[data-theme="light"]) .cable,
+:global(html[data-theme="light"]) .actionCard,
+:global(html[data-theme="light"]) .partOptions,
+:global(html[data-theme="light"]) .install,
+:global(html[data-theme="light"]) .power { background:var(--surface); }
+:global(html[data-theme="light"]) .part[data-selected="true"],
+:global(html[data-theme="light"]) .cable[data-selected="true"] { color:var(--text); background:#dff5f8; }
+:global(html[data-theme="light"]) .actionHead strong { color:var(--text); }
+:global(html[data-theme="light"]) .tool,
+:global(html[data-theme="light"]) .holdRow button { background:var(--surface); color:var(--text); border-color:var(--border); }
 
 .tabs { display:flex; gap:4px; padding:4px; border:1px solid var(--border); border-radius:12px; background:#0c1016; }
 .tabs button { display:flex; align-items:center; justify-content:center; gap:10px; flex:1; min-height:42px; border-radius:8px; font-size:14px; color:var(--text-muted); cursor:pointer; }

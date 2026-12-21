@@ -29,6 +29,8 @@
 .tabs button { min-height:38px; padding:6px 12px; border-radius:8px; font-size:13px; color:var(--text-muted); cursor:pointer; }
 .tabs button[aria-selected="true"] { background:#20323e; color:#f4fbff; }
 .tabs button[data-highlight] { outline:2px solid #e3a33a; outline-offset:-2px; }
+.alternativesToggle { justify-self:start; min-height:34px; padding:5px 10px; border:1px solid var(--border); border-radius:9px; color:var(--text-soft); background:var(--surface); font-size:12px; cursor:pointer; }
+.alternativesToggle:hover { border-color:var(--accent); color:var(--text); }
 .filterNote { display:flex; align-items:center; gap:8px; font-size:13px; color:#f5e6c8; }
 .filterNote button { min-width:28px; min-height:28px; border:1px solid var(--border); border-radius:8px; cursor:pointer; color:var(--text-soft); }
 .cards { display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:10px; outline:none; }
@@ -93,6 +95,24 @@
 .primary:focus-visible, .secondary:focus-visible, .ghost:focus-visible, .start:focus-visible, .tabs button:focus-visible, .purposeCard:focus-visible, .chips button:focus-visible { outline:2px solid var(--accent-strong); outline-offset:2px; }
 @media(max-width:960px) { .columns { grid-template-columns:minmax(0,1fr); } .build { position:static; } }
 @media(max-width:640px) { .purposes { grid-template-columns:minmax(0,1fr); } .cards { grid-template-columns:minmax(0,1fr); } .slots li { grid-template-columns:90px minmax(0,1fr); } }
+
+:global(html[data-theme="light"]) .purpose,
+:global(html[data-theme="light"]) .build { background:var(--gloss), var(--surface); }
+:global(html[data-theme="light"]) .purposeCard,
+:global(html[data-theme="light"]) .card { background:var(--surface); }
+:global(html[data-theme="light"]) .purposeCard strong,
+:global(html[data-theme="light"]) .card h3,
+:global(html[data-theme="light"]) .slotParts { color:var(--text); }
+:global(html[data-theme="light"]) .tabs { background:var(--surface-raised); }
+:global(html[data-theme="light"]) .tabs button[aria-selected="true"] { background:#d4edf3; color:#12313b; }
+:global(html[data-theme="light"]) .card img { background:#eef3f8; }
+:global(html[data-theme="light"]) .robot { border-color:var(--border); background:#eef7fa; }
+:global(html[data-theme="light"]) .robot p { color:var(--text); }
+:global(html[data-theme="light"]) .findingActions button,
+:global(html[data-theme="light"]) .filterNote button { background:var(--surface); color:var(--text-soft); }
+:global(html[data-theme="light"]) .explain { background:#edf7fa; }
+:global(html[data-theme="light"]) .findings li[data-severity="incompatible"] { background:#fff1f1; }
+:global(html[data-theme="light"]) .findings li[data-severity="conditional"] { background:#fff8e8; }
 
 /* PC Assembly with no build yet: one calm card pointing to Choose Parts and the practice build. */
 .emptyState { display:grid; justify-items:center; gap:14px; max-width:640px; margin:clamp(48px,10vh,120px) auto; padding:clamp(24px,4vw,40px); border:1px solid var(--border); border-radius:18px; background:var(--surface); text-align:center; }

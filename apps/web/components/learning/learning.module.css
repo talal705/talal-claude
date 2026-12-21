@@ -91,3 +91,7 @@
 .start h2 { font-size: 1.05rem; font-weight: 600; }
 .start .helperNote { margin-top: 0; }
 @media(max-width: 820px) { .paths, .tools ul { grid-template-columns: 1fr; } }
+
+:global(html[data-theme="light"]) .hero h1 { background:linear-gradient(180deg,#173456 30%,#52657d); background-clip:text; -webkit-text-fill-color:transparent; }
+:global(html[data-theme="light"]) .tagline { color:var(--text); }
+:global(html[data-theme="light"]) .programming { border-color:var(--border); }
