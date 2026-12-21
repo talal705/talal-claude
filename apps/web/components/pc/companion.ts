@@ -62,9 +62,9 @@ export type CompanionEvent =
   | { type: "question"; text: string };
 
 /**
- * The order a builder would follow; the learner may take another valid order. With the air cooler it
- * goes on the board on the bench; with the Core i9 (or once the liquid cooler is chosen) the board
- * goes into the case first and the liquid cooler follows, its radiator in the top of the case.
+ * The order a builder would follow; the learner may take another valid order.
+ * The board goes into the case first, followed by CPU/RAM, cooler preparation
+ * (including thermal paste), storage, GPU, PSU, optional fans and then cables.
  */
 function partOrder(state: PCBuildState): SimplePartKey[] {
   return simplePartOrder(state);

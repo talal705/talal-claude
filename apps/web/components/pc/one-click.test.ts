@@ -148,7 +148,7 @@ describe("a refusal changes nothing and says why", () => {
     expect(planInstall(start, "gpu")).toEqual({ ok: false, reason: "required", block: "boardFirst" });
     expect(json(start)).toBe(before);
     activateSimpleModel(LEGACY_MODEL);
-    expect(planInstall(createSimpleBuild(), "motherboard")).toEqual({ ok: false, reason: "required", block: "prepareBoard" });
+    expect(planInstall(createSimpleBuild(), "motherboard")).toMatchObject({ ok: true });
   });
 
   it("an installed part, a running PC", () => {

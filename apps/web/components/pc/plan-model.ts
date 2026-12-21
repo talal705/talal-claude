@@ -311,7 +311,9 @@ export function planModel(build: PlannedBuild): SimpleModel {
   // No part has to be on the board before it goes into the case: fitting the CPU, memory and M.2
   // drive on the bench is easier (the guide suggests it), but doing it in the case is a valid order.
   const boardPrep: string[] = [];
-  const partList = ["cpu", ...ramKeys, coolerKey, ...m2Keys, "motherboard", ...sataKeys, ...(gpu ? ["gpu"] : []), "psu", ...fanKeys];
+  // Show and guide the learner through the practical case-first build order.
+  // Thermal paste is part of the cooler's documented preparation step.
+  const partList = ["motherboard", "cpu", ...ramKeys, coolerKey, ...m2Keys, ...sataKeys, ...(gpu ? ["gpu"] : []), "psu", ...fanKeys];
   const cableOrder = cables.map((c) => c.key);
   const exercise = pc.EXERCISE_LIQUID_CPU_IDS.has(cpu.id);
   return {
@@ -327,7 +329,7 @@ export function planModel(build: PlannedBuild): SimpleModel {
     swapCables: [],
     swapCablesWith: null,
     swapCablesReplace: [],
-    partOrder: () => ["cpu", ...ramKeys, ...m2Keys, ...(liquid ? ["motherboard", "aio"] : ["cooler", "motherboard"]), ...sataKeys, ...(gpu ? ["gpu"] : []), "psu", ...fanKeys],
+    partOrder: () => ["motherboard", "cpu", ...ramKeys, coolerKey, ...m2Keys, ...sataKeys, ...(gpu ? ["gpu"] : []), "psu", ...fanKeys],
     cableOrder,
     rule: exercise ? { cpuKeys: ["cpu"], coolerKeys: liquid ? ["aio"] : [] } : null,
     createActions,

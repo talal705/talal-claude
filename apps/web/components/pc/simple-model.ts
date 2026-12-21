@@ -139,7 +139,7 @@ export interface SimpleModel {
 const legacyPartOrder = (state: PCBuildState): SimplePartKey[] => {
   const cpu = simpleSlotPart(state, "cpu") ?? "cpu";
   const cooler = simpleSlotPart(state, "cooler") ?? (cpu === "cpu2" ? "aio" : "cooler");
-  return [cpu, "ram", "ram2", "storage", ...(cooler === "aio" ? ["motherboard", "aio"] : ["cooler", "motherboard"]), "gpu", "psu"];
+  return ["motherboard", cpu, "ram", "ram2", cooler, "storage", "gpu", "psu", ...LEGACY_SUPPLIED_FANS.map((f) => f.key)];
 };
 
 const LEGACY_SUPPLIED_FANS = suppliedFanSpecs("corsair-4000d-airflow-black", ["fan-9", "fan-10"]);
@@ -148,10 +148,11 @@ export const LEGACY_MODEL: SimpleModel = {
   kind: "legacy",
   parts: LEGACY_PARTS,
   alternatives: [...LEGACY_ALTERNATIVES, ...LEGACY_SUPPLIED_FANS],
-  partList: ["cpu", "cpu2", "ram", "ram2", "cooler", "aio", "storage", "motherboard", "gpu", "psu", ...LEGACY_SUPPLIED_FANS.map((f) => f.key)],
+  partList: ["motherboard", "cpu", "cpu2", "ram", "ram2", "cooler", "aio", "storage", "gpu", "psu", ...LEGACY_SUPPLIED_FANS.map((f) => f.key)],
   swappable: ["cpu", "cpu2", "cooler", "aio"],
   removable: ["cooler", "aio"],
-  boardPrep: ["cpu", "ram", "ram2", "storage"],
+  // The board is now fitted to the case first; CPU, RAM and M.2 are installed afterward.
+  boardPrep: [],
   ramSlots: LEGACY_RAM_SLOTS,
   cables: LEGACY_CABLES,
   swapCables: LEGACY_AIO_CABLES,
