@@ -101,6 +101,7 @@ export interface ProjectStore {
 // ---------- Preferences ----------
 
 export type AvatarStyle = "none" | "boy" | "man" | "girl" | "woman";
+export type ThemePreference = "dark" | "light";
 
 export interface Preferences {
   version: 1;
@@ -115,6 +116,8 @@ export interface Preferences {
   robotFrameRate: 60 | 30;
   /** The learner chose to skip the workstation scene. */
   skipWorkstation: boolean;
+  /** The learner's preferred site appearance. */
+  theme: ThemePreference;
 }
 
 export const DEFAULT_PREFERENCES: Preferences = {
@@ -125,6 +128,7 @@ export const DEFAULT_PREFERENCES: Preferences = {
   robotVisible: true,
   robotFrameRate: 60,
   skipWorkstation: false,
+  theme: "light",
 };
 
 export interface PreferencesStore {

@@ -105,3 +105,8 @@
 @keyframes confetti { from { transform:translateY(8px); opacity:1; } to { transform:translateY(-10px); opacity:.2; } }
 @keyframes fade { from { opacity:1; } to { opacity:.45; } }
 .companion > *, .row > *, .talk > * { min-width:0; }
+
+:global(html[data-theme="light"]) .companion { border-color:#a9d9e5; background:linear-gradient(145deg,#f0fbfd,#ffffff); }
+:global(html[data-theme="light"]) .quick button { background:#f4fbfd; color:#174255; border-color:#a9d9e5; }
+:global(html[data-theme="light"]) .ask input { background:#ffffff; color:var(--text); border-color:#9ab8c4; }
+:global(html[data-theme="light"]) .summary { background:#effaf3; color:#14532d; }
