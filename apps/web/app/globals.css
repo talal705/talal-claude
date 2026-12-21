@@ -1,22 +1,22 @@
 @import "tailwindcss";
 
 :root {
-  /* Comfortable light is the default; the saved dark preference overrides these values below. */
-  --bg: #f4f7fb;
-  --surface: #ffffff;
-  --surface-raised: #eaf0f7;
-  --border: #cbd5e1;
-  --border-strong: #94a3b8;
-  --text: #172033;
-  --text-soft: #40516a;
-  --text-muted: #64748b;
-  --accent: #0891b2;
-  --accent-strong: #0e7490;
-  --accent-deep: #d8f3fa;
-  --accent-alt: #7c3aed;
-  --success: #15803d;
-  --warning: #a16207;
-  --danger: #b91c1c;
+  /* Dark fallback tokens keep the first paint accessible; the server marks the default light theme below. */
+  --bg: #0e131a;
+  --surface: #141a23;
+  --surface-raised: #1a222d;
+  --border: #29323e;
+  --border-strong: #3a4656;
+  --text: #e8edf3;
+  --text-soft: #bec8d4;
+  --text-muted: #919cab;
+  --accent: #22d3ee;
+  --accent-strong: #67e8f9;
+  --accent-deep: #12305c;
+  --accent-alt: #a78bfa;
+  --success: #4ade80;
+  --warning: #fbbf24;
+  --danger: #f87171;
   --radius: 14px;
   --gloss: linear-gradient(155deg, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0) 42%);
   --edge: inset 0 1px 0 rgba(255, 255, 255, 0.9);
@@ -618,6 +618,7 @@ html[lang="ar"] .page-heading {
 /* ---------- Dialogs ---------- */
 
 .dialog {
+  position: relative;
   width: min(460px, calc(100vw - 32px));
   max-height: calc(100dvh - 32px);
   margin: auto;
@@ -629,6 +630,27 @@ html[lang="ar"] .page-heading {
   box-shadow: var(--edge), 0 24px 60px rgba(0, 0, 0, 0.6);
   color: var(--text);
 }
+.dialog-close {
+  position: absolute;
+  inset-block-start: 10px;
+  inset-inline-end: 12px;
+  z-index: 1;
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface-raised);
+  color: var(--text);
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+}
+.dialog-close:hover { border-color: var(--accent); color: var(--accent-strong); }
+.dialog-close:focus-visible { outline: 2px solid var(--accent-strong); outline-offset: 2px; }
+.dialog-close:disabled { opacity: .5; cursor: default; }
 .dialog[open] {
   display: grid;
   gap: 14px;

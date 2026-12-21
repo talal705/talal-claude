@@ -373,6 +373,9 @@ export function ProjectsList({ lab }: { lab: ActiveLab | null }) {
           if (deleting) event.preventDefault();
         }}
       >
+        <button type="button" className="dialog-close" aria-label={t("common.close")} title={t("common.close")} disabled={deleting} onClick={closeDialog}>
+          ×
+        </button>
         <h2 id="delete-heading" className="section-heading">
           {t("projects.confirm.heading")}
         </h2>
